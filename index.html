@@ -9,6 +9,7 @@ input,select,button{width:100%;box-sizing:border-box;padding:9px;font-size:16px;
 button{background:var(--hot);color:var(--bg);font-weight:700;margin-top:12px;border:0}
 .r{background:var(--card);border-radius:8px;padding:12px;margin-top:10px}.r div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
 .big{font-size:22px;font-weight:700}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}.best{color:var(--ok);font-weight:700}small{color:var(--mut)}
+.buy{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;background:var(--card);border-left:5px solid var(--hot);border-radius:10px;padding:10px;margin-top:8px}.buy img{width:64px;height:64px}.buy b{font-size:24px;display:block}.sale{border-color:var(--ok)}
 </style></head><body>
 <h1>Refinado Albion</h1>
 <div class="g">
@@ -72,8 +73,13 @@ function calc(){save();const x=ids();if(x.e&&(x.t<4||$('res').value==='piedra'))
   const unit=RAW[x.t]*pr+(x.low?pl:0),mat=unit*(n-ret);
   const fee=n*(2**(x.t+x.e))*.1125*(+$('fee').value)/100;
   const tax=+$('tax').value+($('sell').value==='order'?.025:0),inc=n*ps*(1-tax),gain=inc-mat-fee;
+  const card=(id,title,sub,cls='')=>`<div class="buy ${cls}"><img src="https://render.albiononline.com/v1/item/${id}.png?size=128" alt=""><span><b>${title}</b>${sub}</span></div>`;
+  const nom=$('res').value,qr=n*RAW[x.t],sobra=q=>Math.floor(q*ret/n||0);
+  const shop='<h2>1. Compra esto</h2>'+card(x.raw,fmt(qr)+' × '+nom+' T'+x.t+(x.e?'.'+x.e:''),`en <strong>${br?br.c:'—'}</strong> a ${fmt(pr)} c/u<br>Total ${fmt(qr*pr)}. Te sobran aprox. ${fmt(sobra(qr))}`)
+   +(x.low?card(x.low,fmt(n)+' × refinado T'+(x.t-1),`en <strong>${bl?bl.c:'—'}</strong> a ${fmt(pl)} c/u<br>Total ${fmt(n*pl)}. Te sobran aprox. ${fmt(sobra(n))}`):'')
+   +`<h2>2. Refina en ${$('city').value} y vende</h2>`+card(x.out,fmt(n)+' unidades',`en <strong>${bs?bs.c:'—'}</strong> a ${fmt(ps)} c/u`,'sale');
   const L=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
-  h=`<div class="r"><div class="big ${gain>0?'best':''}"><span>${gain>0?'Ganancia':'Pérdida'}</span><span>${fmt(gain)}</span></div>
+  h=shop+`<div class="r"><div class="big ${gain>0?'best':''}"><span>${gain>0?'Ganancia':'Pérdida'}</span><span>${fmt(gain)}</span></div>
   ${L('Margen sobre el gasto',(gain/(mat+fee)*100).toFixed(1)+'%')}
   ${L('Retorno sin / con foco',(rr(0)*100).toFixed(1)+'% / '+(rr(1)*100).toFixed(1)+'%')}
   ${L('Foco por intento',cost.toFixed(1))}${L('Intentos con foco',fmt(nf)+' de '+fmt(n))}${L('Foco usado',fmt(nf*cost))}
@@ -84,6 +90,6 @@ function calc(){save();const x=ids();if(x.e&&(x.t<4||$('res').value==='piedra'))
  h+=`<h2>Precios por ciudad</h2><table><tr><th>Ciudad</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${CITIES.map(c=>`<tr><td>${c}</td>${cols.map(([id,,f,b])=>{const d=row(id,c);return`<td class="${b&&b.c===c?'best':''}">${d[f]?fmt(d[f]):'—'}<br><small>${age(d[f+'_date'])}</small></td>`}).join('')}</tr>`).join('')}</table>`;
  $('out').innerHTML=h}
 loadSpec();
-document.querySelectorAll('input,select').forEach(e=>e.onchange=()=>{if(e.id==='res'){loadSpec()}if(['res','tier','ench','srv'].includes(e.id)){$('pr').value=$('pl').value=$('ps').value='';save();load()}else calc()});
+document.querySelectorAll('input,select').forEach(e=>e.onchange=()=>{if(e.id==='res'){loadSpec();$('city').value=RES[e.value][2]}if(['res','tier','ench','srv'].includes(e.id)){$('pr').value=$('pl').value=$('ps').value='';save();load()}else calc()});
 $('go').onclick=load;load();setInterval(load,300000);
 </script></body></html>
