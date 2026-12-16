@@ -1,15 +1,14 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Refinado Albion</title><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Refinado"><meta name="theme-color" content="#6b3fa0">
 <style>
-:root{--bg:#eef1ee;--card:#fff;--ink:#1d2427;--mut:#5c686c;--hot:#6b3fa0;--ok:#1d7a46;--line:#c9ceca;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#121a1b;--card:#222a2e;--ink:#e8ecea;--mut:#9aa7ab;--hot:#c29cf0;--ok:#62d38f;--line:#39454a;color-scheme:dark}}
-body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;max-width:560px;margin:auto}
-h1{font-size:24px;margin:4px 0 12px;border-bottom:4px solid var(--hot);padding-bottom:8px}h2{font-size:16px;margin:18px 0 8px}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}label{font-size:13px;color:var(--mut)}
-input,select,button{width:100%;box-sizing:border-box;padding:9px;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
-button{background:var(--hot);color:var(--bg);font-weight:700;margin-top:12px;border:0}
-.r{background:var(--card);border-radius:8px;padding:12px;margin-top:10px}.r div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
-.big{font-size:22px;font-weight:700}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}.best{color:var(--ok);font-weight:700}small{color:var(--mut)}
-.buy{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;background:var(--card);border-left:5px solid var(--hot);border-radius:10px;padding:10px;margin-top:8px}.buy img{width:64px;height:64px}.buy b{font-size:24px;display:block}.sale{border-color:var(--ok)}
+:root{color-scheme:dark;--bg:#1b1a16;--card:#292720;--card2:#333027;--ink:#eee7d7;--mut:#b5aa94;--hot:#c5a15b;--hot2:#e2c47d;--ok:#8eb77a;--line:#5b503b;--bad:#d17a69}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;padding:22px clamp(14px,3vw,34px) 40px;background:radial-gradient(ellipse at 50% 0,#302b20 0,var(--bg) 62%);color:var(--ink);font:15px/1.45 Georgia,serif;max-width:1120px;margin:auto}
+h1{font:700 25px/1.2 Georgia,serif;letter-spacing:1px;color:#f0dba9;margin:0 0 20px;padding:0 0 13px;border-bottom:1px solid var(--hot);text-transform:uppercase}h1:before{content:'⚒  ';color:var(--hot)}h2{font:700 15px Georgia,serif;letter-spacing:.8px;text-transform:uppercase;color:#d9bd7d;margin:24px 0 10px;padding-bottom:7px;border-bottom:1px solid #5a4b31}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:16px;background:linear-gradient(145deg,#302e26,#24231e);border:1px solid var(--line);border-radius:7px;box-shadow:inset 0 1px #fff08,0 5px 15px #0003}label{display:flex;flex-direction:column;gap:5px;font:12px/1.35 system-ui,sans-serif;color:var(--mut)}input,select,button{width:100%;box-sizing:border-box;padding:10px 11px;font:14px system-ui,sans-serif;border:1px solid #62563f;border-radius:4px;background:#191914;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--hot2);box-shadow:0 0 0 2px #c5a15b25}button{background:linear-gradient(#8b7040,#5c4728);color:#fff1cf;font-weight:700;letter-spacing:.4px;margin-top:14px;border:1px solid #c5a15b;cursor:pointer}button:hover{filter:brightness(1.13)}
+.r{background:linear-gradient(145deg,#302e26,#24231e);border:1px solid var(--line);border-radius:7px;padding:15px;margin-top:12px;box-shadow:inset 0 1px #fff08,0 5px 15px #0002}.r div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #ffffff0d}.r div:last-child{border-bottom:0}.big{font-size:23px;font-weight:700;color:#e5c77f}.best{color:var(--ok);font-weight:700}small{color:var(--mut)}table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap;border:1px solid var(--line);border-radius:6px;background:#24231e;font:12px system-ui,sans-serif}td,th{padding:9px 11px;border-bottom:1px solid #514832;text-align:right}th{color:#e1c47f;background:#353024}td:first-child,th:first-child{text-align:left}.buy{display:flex!important;align-items:center;justify-content:flex-start!important;gap:14px;background:linear-gradient(145deg,#302e26,#24231e);border:1px solid var(--line);border-left:4px solid var(--hot);border-radius:7px;padding:12px;margin-top:9px}.buy img{width:64px;height:64px;object-fit:contain;background:#171611;border:1px solid #55472f;border-radius:5px}.buy b{font-size:21px;color:#e6c77e;display:block}.sale{border-left-color:var(--ok)}#st{display:block;margin:9px 0;color:var(--mut)}
+.inv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(145deg,#302e26,#24231e);border:1px solid var(--line);border-radius:7px;padding:12px 15px;margin-top:12px}.inv-bar-info{font:12px/1.45 system-ui,sans-serif;color:var(--mut)}.inv-bar-info b{color:var(--hot2)}.inv-bar button{width:auto;margin-top:0;padding:8px 13px;font-size:13px}
+.craft-box{margin-top:12px;padding:13px;border:1px solid var(--hot);border-radius:6px;background:#1d1c17}.craft-box button{width:auto;margin-top:8px;padding:9px 14px;font-size:13px}.chk-inline{display:flex;flex-direction:row;align-items:center;gap:8px;margin-top:8px;font:12px system-ui,sans-serif;color:var(--ink);cursor:pointer}.chk-inline input{width:18px;height:18px;accent-color:var(--hot);margin:0}.craft-msg{margin-top:8px;font:12px system-ui,sans-serif}
+@media(min-width:760px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}.r{padding:18px}.buy{max-width:760px}}
+@media(max-width:420px){body{padding:16px 10px 30px}.g{gap:9px;padding:11px}input,select{padding:9px 7px;font-size:13px}h1{font-size:22px}}
 </style></head><body>
 <h1>Refinado Albion</h1>
 <div class="g">
@@ -28,15 +27,96 @@ button{background:var(--hot);color:var(--bg);font-weight:700;margin-top:12px;bor
 <h2>Tu especialización en este recurso (0–100)</h2>
 <div class="g" id="specs"></div>
 <button id="go">Actualizar precios</button>
+<div class="inv-bar">
+  <div class="inv-bar-info" id="invEstado">Enlace con <b>inventario-v1</b> listo.</div>
+  <button type="button" id="btnCargarInv">Cargar costes de inventario</button>
+</div>
 <small id="st"></small>
 <div id="out"></div>
 <h2>Corregir precios a mano (opcional)</h2>
 <div class="g"><label>Crudo<input id="pr" type="number"></label><label>Refinado tier anterior<input id="pl" type="number"></label><label>Precio de venta<input id="ps" type="number"></label></div>
 <script>
 const $=i=>document.getElementById(i),RES={mineral:['ORE','METALBAR','Thetford'],madera:['WOOD','PLANKS','Fort Sterling'],fibra:['FIBER','CLOTH','Lymhurst'],piel:['HIDE','LEATHER','Martlock'],piedra:['ROCK','STONEBLOCK','Bridgewatch']};
+const NOM_INV={
+ mineral:{raw:'mineral',prod:'lingote'},
+ madera:{raw:'madera',prod:'tablones'},
+ fibra:{raw:'fibra',prod:'tela'},
+ piel:{raw:'piel',prod:'cuero'},
+ piedra:{raw:'piedra',prod:'bloque de piedra'}
+};
 const CITIES=['Thetford','Fort Sterling','Lymhurst','Bridgewatch','Martlock','Caerleon','Brecilien'];
 const RAW={2:1,3:2,4:2,5:3,6:4,7:5,8:5},FOC={2:18,3:31,4:54,5:94,6:164,7:287,8:503,9:880,10:1539,11:2694,12:4714};
+const INV_K='inventario-v1';
 let data=[];
+let ultimoLoteRef=null;
+
+const hoyISO=()=>{const d=new Date(),off=d.getTimezoneOffset();return new Date(d.getTime()-off*60000).toISOString().slice(0,10)};
+const normRec=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+
+function leerRawInventario(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(INV_K)||'{}');
+  return{
+   cosechasImportadas:Array.isArray(raw.cosechasImportadas)?raw.cosechasImportadas:[],
+   movimientos:Array.isArray(raw.movimientos)?raw.movimientos:[],
+   crafteosAplicados:Array.isArray(raw.crafteosAplicados)?raw.crafteosAplicados:[]
+  };
+ }catch(e){return{cosechasImportadas:[],movimientos:[],crafteosAplicados:[]}}
+}
+
+function guardarRawInventario(obj){
+ try{localStorage.setItem(INV_K,JSON.stringify(obj))}catch(e){}
+}
+
+function leerAlmacenExterno(){
+ const {movimientos:movs}=leerRawInventario();
+ const mapa={};
+ const asegurar=r=>{if(!mapa[r])mapa[r]={stockConCoste:0,gastoConCoste:0,stockSinCoste:0};return mapa[r]};
+ for(const m of movs){
+  const rec=normRec(m.recurso);if(!rec)continue;
+  const it=asegurar(rec),cant=Math.max(0,Number(m.cantidad)||0);
+  if(m.origen==='isla'){it.stockConCoste+=cant;it.gastoConCoste+=Math.max(0,Number(m.gastoTotal)||0)}
+  else if(m.origen==='compra'){it.stockConCoste+=cant;it.gastoConCoste+=cant*Math.max(0,Number(m.precioUnitario)||0)}
+  else if(m.origen==='previo'){it.stockSinCoste+=cant}
+  else if(m.origen==='consumo'){
+   let rest=cant;
+   if(it.stockSinCoste>0){const u=Math.min(it.stockSinCoste,rest);it.stockSinCoste-=u;rest-=u}
+   if(rest>0&&it.stockConCoste>0){const u=Math.min(it.stockConCoste,rest),cu=it.gastoConCoste/it.stockConCoste;it.stockConCoste-=u;it.gastoConCoste=Math.max(0,it.gastoConCoste-u*cu);rest-=u}
+   if(rest>0)it.stockSinCoste-=rest;
+  }
+ }
+ const out={};
+ for(const [rec,it] of Object.entries(mapa)){
+  out[rec]={
+   stockTotal:it.stockConCoste+it.stockSinCoste,
+   costeMedio:it.stockConCoste>0?(it.gastoConCoste/it.stockConCoste):0,
+   tieneCoste:it.stockConCoste>0
+  };
+ }
+ return out;
+}
+
+function nombresInventarioActual(){
+ const resKey=$('res').value,t=+$('tier').value,e=+$('ench').value,x=ids();
+ const base=NOM_INV[resKey];
+ const suf=e?`.${e}`:'';
+ const sufPrev=(t-1>4&&e)?`.${e}`:'';
+ const rawCanonical=`${base.raw} t${t}${suf}`;
+ const lowCanonical=t>2?`${base.prod} t${t-1}${sufPrev}`:null;
+ const outCanonical=`${base.prod} t${t}${suf}`;
+
+ const variantesRaw=[rawCanonical,`${base.raw} ${t}${suf}`,normRec(x.raw),normRec(x.raw.split('@')[0])];
+ const variantesLow=lowCanonical?[lowCanonical,`${base.prod} ${t-1}${sufPrev}`,normRec(x.low),normRec(x.low.split('@')[0])]:[];
+ return{rawCanonical,lowCanonical,outCanonical,variantesRaw,variantesLow};
+}
+
+function buscarEnAlmacen(alm,variantes,fallbackNombre){
+ for(const v of variantes){
+  if(v&&alm[v])return{clave:v,datos:alm[v]};
+ }
+ return{clave:fallbackNombre,datos:null};
+}
+
 const opt=(s,a)=>$(s).innerHTML=a.map(x=>`<option value="${x}">${x}</option>`).join('');
 opt('res',Object.keys(RES));opt('tier',[2,3,4,5,6,7,8]);opt('city',CITIES);$('tier').value=4;
 $('specs').innerHTML=['Maestría',4,5,6,7,8].map((n,i)=>`<label>${i?'Espec T'+n:n}<input id="s${i}" type="number" min="0" max="100" value="0"></label>`).join('');
@@ -49,20 +129,124 @@ function ids(){const [r,p]=RES[$('res').value],t=+$('tier').value,e=+$('ench').v
  const id=(k,t,e)=>`T${t}_${k}`+(e?`_LEVEL${e}@${e}`:'');
  return {t,e,raw:id(r,t,e),out:id(p,t,e),low:t>2?id(p,t-1,t>4?e:0):null}}
 const fmt=n=>Math.round(n).toLocaleString('es');
+const fmtDec=n=>Number(n||0).toLocaleString('es',{maximumFractionDigits:2});
 const row=(id,c)=>data.find(d=>d.item_id===id&&d.city===c&&d.quality===1)||{};
 function age(d){if(!d||d.startsWith('0001'))return'—';const h=(Date.now()-Date.parse(d+'Z'))/36e5;return h<1?'<1 h':h<48?Math.round(h)+' h':Math.round(h/24)+' d'}
 function best(id,field,dir){return CITIES.map(c=>({c,p:row(id,c)[field]||0})).filter(x=>x.p>0).sort((a,b)=>dir*(a.p-b.p))[0]}
+
+function actualizarBannerInventario(){
+ const alm=leerAlmacenExterno();
+ const noms=nombresInventarioActual();
+ const rInfo=buscarEnAlmacen(alm,noms.variantesRaw,noms.rawCanonical);
+ const lInfo=noms.lowCanonical?buscarEnAlmacen(alm,noms.variantesLow,noms.lowCanonical):null;
+
+ const txtR=rInfo.datos
+  ?`<b>${rInfo.clave}</b>: ${fmt(rInfo.datos.stockTotal)} uds.${rInfo.datos.tieneCoste?` (coste medio ${fmtDec(rInfo.datos.costeMedio)})`:' (sin coste)'}`
+  :`<b>${noms.rawCanonical}</b>: 0 uds. en inventario`;
+
+ const txtL=lInfo
+  ?(lInfo.datos
+    ?` · <b>${lInfo.clave}</b>: ${fmt(lInfo.datos.stockTotal)} uds.${lInfo.datos.tieneCoste?` (coste medio ${fmtDec(lInfo.datos.costeMedio)})`:' (sin coste)'}`
+    :` · <b>${noms.lowCanonical}</b>: 0 uds.`)
+  :'';
+
+ $('invEstado').innerHTML=`Almacén: ${txtR}${txtL}`;
+ return{rInfo,lInfo,noms};
+}
+
+function cargarCostesDesdeInventario(){
+ const {rInfo,lInfo}=actualizarBannerInventario();
+ let aplicados=0;
+ if(rInfo.datos&&rInfo.datos.tieneCoste){
+  $('pr').value=Number(rInfo.datos.costeMedio.toFixed(2));
+  aplicados++;
+ }
+ if(lInfo&&lInfo.datos&&lInfo.datos.tieneCoste){
+  $('pl').value=Number(lInfo.datos.costeMedio.toFixed(2));
+  aplicados++;
+ }
+ calc();
+ $('invEstado').innerHTML+=aplicados
+  ?` — <span style="color:var(--ok)">Aplicados ${aplicados} coste(s) reales a los campos manuales.</span>`
+  :` — <span style="color:var(--bad)">Ninguno de estos materiales tiene coste medio registrado todavía.</span>`;
+}
+
+function aplicarConsumoRefinado(lote,incluirProducto){
+ if(!lote)return;
+ const raw=leerRawInventario();
+ const ahora=Date.now();
+ const fecha=hoyISO();
+ let movsCreados=0;
+
+ if(lote.netoRaw>0){
+  raw.movimientos.push({
+   id:`mov-ref-raw-${ahora}`,
+   ts:ahora,
+   fecha,
+   origen:'consumo',
+   recurso:lote.rawClave,
+   cantidad:lote.netoRaw,
+   precioUnitario:0,
+   gastoTotal:0,
+   nota:`Refinado: ${lote.tituloLote}`
+  });
+  movsCreados++;
+ }
+ if(lote.lowClave&&lote.netoLow>0){
+  raw.movimientos.push({
+   id:`mov-ref-low-${ahora+1}`,
+   ts:ahora+1,
+   fecha,
+   origen:'consumo',
+   recurso:lote.lowClave,
+   cantidad:lote.netoLow,
+   precioUnitario:0,
+   gastoTotal:0,
+   nota:`Refinado: ${lote.tituloLote}`
+  });
+  movsCreados++;
+ }
+ if(incluirProducto&&lote.cantidadOut>0){
+  raw.movimientos.push({
+   id:`mov-ref-out-${ahora+2}`,
+   ts:ahora+2,
+   fecha,
+   origen:'compra',
+   recurso:lote.outClave,
+   cantidad:lote.cantidadOut,
+   precioUnitario:Number(lote.costeUnitarioOut.toFixed(2)),
+   gastoTotal:Math.round(lote.costeTotalOut),
+   nota:`Producción refinado: ${lote.tituloLote}`
+  });
+  movsCreados++;
+ }
+
+ if(lote.firma&&!raw.crafteosAplicados.includes(lote.firma)){
+  raw.crafteosAplicados.push(lote.firma);
+ }
+ guardarRawInventario(raw);
+ actualizarBannerInventario();
+ const msg=$('msgRefDescuento');
+ if(msg){
+  msg.style.color='var(--ok)';
+  msg.textContent=`Registrado en inventario-v1 (${movsCreados} movimiento(s)): -${fmt(lote.netoRaw)} ${lote.rawClave}${lote.lowClave?`, -${fmt(lote.netoLow)} ${lote.lowClave}`:''}${incluirProducto?`, +${fmt(lote.cantidadOut)} ${lote.outClave}`:''}.`;
+ }
+}
+
 async function load(){const x=ids();if(x.e&&(x.t<4||$('res').value==='piedra')){$('out').innerHTML='<div class="r">Encantados: solo desde T4, y la piedra encantada no está incluida. Usa encantamiento 0.</div>';return}
  $('st').textContent='Consultando…';data=[];
  try{const u=`https://${$('srv').value}.albion-online-data.com/api/v2/stats/prices/${[x.raw,x.out,x.low].filter(Boolean).join(',')}?locations=${CITIES.join(',')}&qualities=1`;
   const r=await fetch(u);if(!r.ok)throw 0;data=await r.json();$('st').textContent='Precios consultados a las '+new Date().toLocaleTimeString('es')}
  catch(e){$('st').textContent='No se pudo consultar la API. Abre este archivo en Chrome o Safari, o escribe los precios a mano abajo.'}
  calc()}
-function calc(){save();const x=ids();if(x.e&&(x.t<4||$('res').value==='piedra'))return;
+
+function calc(){save();const infoInv=actualizarBannerInventario();const x=ids();if(x.e&&(x.t<4||$('res').value==='piedra'))return;
  const sf=$('sell').value==='order'?'sell_price_min':'buy_price_max';
  const br=best(x.raw,'sell_price_min',1),bl=x.low&&best(x.low,'sell_price_min',1),bs=best(x.out,sf,-1);
  const pr=+$('pr').value||br?.p,pl=x.low?(+$('pl').value||bl?.p):0,ps=+$('ps').value||bs?.p;
  let h='';
+ ultimoLoteRef=null;
+
  if(!pr||!ps||(x.low&&!pl))h='<div class="r">Faltan precios. Toca "Actualizar precios" o escríbelos a mano.</div>';
  else{const n=Math.max(0,+$('qty').value),city=$('city').value===RES[$('res').value][2]?0.4:0;
   const rr=f=>{const b=0.18+city+(f?0.59:0)+ +$('daily').value;return b/(1+b)};
@@ -75,20 +259,67 @@ function calc(){save();const x=ids();if(x.e&&(x.t<4||$('res').value==='piedra'))
   const tax=+$('tax').value+($('sell').value==='order'?.025:0),inc=n*ps*(1-tax),gain=inc-mat-fee;
   const card=(id,title,sub,cls='')=>`<div class="buy ${cls}"><img src="https://render.albiononline.com/v1/item/${id}.png?size=128" alt=""><span><b>${title}</b>${sub}</span></div>`;
   const nom=$('res').value,qr=n*RAW[x.t],sobra=q=>Math.floor(q*ret/n||0);
-  const shop='<h2>1. Compra esto</h2>'+card(x.raw,fmt(qr)+' × '+nom+' T'+x.t+(x.e?'.'+x.e:''),`en <strong>${br?br.c:'—'}</strong> a ${fmt(pr)} c/u<br>Total ${fmt(qr*pr)}. Te sobran aprox. ${fmt(sobra(qr))}`)
-   +(x.low?card(x.low,fmt(n)+' × refinado T'+(x.t-1),`en <strong>${bl?bl.c:'—'}</strong> a ${fmt(pl)} c/u<br>Total ${fmt(n*pl)}. Te sobran aprox. ${fmt(sobra(n))}`):'')
-   +`<h2>2. Refina en ${$('city').value} y vende</h2>`+card(x.out,fmt(n)+' unidades',`en <strong>${bs?bs.c:'—'}</strong> a ${fmt(ps)} c/u`,'sale');
+
+  const netoRaw=Math.max(0,Math.round(qr-sobra(qr)));
+  const netoLow=x.low?Math.max(0,Math.round(n-sobra(n))):0;
+  const costeTotalOut=mat+fee;
+  const costeUnitarioOut=n>0?(costeTotalOut/n):0;
+  const tituloLote=`${fmt(n)} × ${infoInv.noms.outCanonical}`;
+  const firma=`ref|${x.out}|${n}|${$('city').value}|${$('daily').value}|${nf}|${netoRaw}|${netoLow}`;
+
+  if(n>0){
+   ultimoLoteRef={
+    tituloLote,
+    firma,
+    rawClave:infoInv.rInfo.clave,
+    lowClave:infoInv.lInfo?infoInv.lInfo.clave:null,
+    outClave:infoInv.noms.outCanonical,
+    netoRaw,
+    netoLow,
+    cantidadOut:n,
+    costeTotalOut,
+    costeUnitarioOut
+   };
+  }
+
+  const rawInvTxt=infoInv.rInfo.datos?` · En almacén: <b>${fmt(infoInv.rInfo.datos.stockTotal)}</b>`:'';
+  const lowInvTxt=(infoInv.lInfo&&infoInv.lInfo.datos)?` · En almacén: <b>${fmt(infoInv.lInfo.datos.stockTotal)}</b>`:'';
+
+  const shop='<h2>1. Compra o usa del almacén</h2>'+card(x.raw,fmt(qr)+' × '+nom+' T'+x.t+(x.e?'.'+x.e:''),`en <strong>${br?br.c:'—'}</strong> a ${fmtDec(pr)} c/u<br>Total ${fmt(qr*pr)}. Te sobran aprox. ${fmt(sobra(qr))}${rawInvTxt}`)
+   +(x.low?card(x.low,fmt(n)+' × refinado T'+(x.t-1),`en <strong>${bl?bl.c:'—'}</strong> a ${fmtDec(pl)} c/u<br>Total ${fmt(n*pl)}. Te sobran aprox. ${fmt(sobra(n))}${lowInvTxt}`):'')
+   +`<h2>2. Refina en ${$('city').value} y vende</h2>`+card(x.out,fmt(n)+' unidades',`en <strong>${bs?bs.c:'—'}</strong> a ${fmtDec(ps)} c/u`,'sale');
   const L=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+
+  const rawInvObj=leerRawInventario();
+  const yaAplicado=rawInvObj.crafteosAplicados.includes(firma);
+  const bloqueDescuento=n>0?`<div class="craft-box">
+   <div style="font:700 13px system-ui,sans-serif;color:var(--hot2)">Descontar consumo real en Inventario</div>
+   <small style="display:block;margin-top:4px">Consumo neto estimado: <b>-${fmt(netoRaw)} ${infoInv.rInfo.clave}</b>${infoInv.lInfo?` · <b>-${fmt(netoLow)} ${infoInv.lInfo.clave}</b>`:''}</small>
+   <label class="chk-inline"><input type="checkbox" id="chkSumarOut"> Añadir también <b>+${fmt(n)} ${infoInv.noms.outCanonical}</b> al almacén (coste unit. ${fmtDec(costeUnitarioOut)})</label>
+   <button type="button" id="btnDescontarRef">${yaAplicado?'Aplicar de nuevo (ya registrado)':'Descontar del inventario'}</button>
+   <div class="craft-msg" id="msgRefDescuento" style="color:${yaAplicado?'var(--mut)':'var(--ok)'}">${yaAplicado?'Este lote exacto ya fue descontado anteriormente en inventario-v1.':'Listo para descontar los materiales netos en inventario-v1.'}</div>
+  </div>`:'';
+
   h=shop+`<div class="r"><div class="big ${gain>0?'best':''}"><span>${gain>0?'Ganancia':'Pérdida'}</span><span>${fmt(gain)}</span></div>
   ${L('Margen sobre el gasto',(gain/(mat+fee)*100).toFixed(1)+'%')}
   ${L('Retorno sin / con foco',(rr(0)*100).toFixed(1)+'% / '+(rr(1)*100).toFixed(1)+'%')}
   ${L('Foco por intento',cost.toFixed(1))}${L('Intentos con foco',fmt(nf)+' de '+fmt(n))}${L('Foco usado',fmt(nf*cost))}
   ${L('Comprar al inicio: crudo',fmt(n*RAW[x.t]))}${x.low?L('Comprar al inicio: tier anterior',fmt(n)):''}
   ${L('Materiales netos (tras retorno)',fmt(mat))}${L('Costo del puesto',fmt(fee))}${L('Venta menos impuestos',fmt(inc))}
-  ${L('Comprar crudo en',br?br.c:'manual')}${x.low?L('Comprar anterior en',bl?bl.c:'manual'):''}${L('Vender en',bs?bs.c:'manual')}</div>`}
+  ${L('Comprar crudo en',br?br.c:'manual')}${x.low?L('Comprar anterior en',bl?bl.c:'manual'):''}${L('Vender en',bs?bs.c:'manual')}${bloqueDescuento}</div>`}
  const cols=[[x.raw,'Crudo','sell_price_min',br],[x.low,'Anterior','sell_price_min',bl],[x.out,'Venta',sf,bs]].filter(c=>c[0]);
  h+=`<h2>Precios por ciudad</h2><table><tr><th>Ciudad</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${CITIES.map(c=>`<tr><td>${c}</td>${cols.map(([id,,f,b])=>{const d=row(id,c);return`<td class="${b&&b.c===c?'best':''}">${d[f]?fmt(d[f]):'—'}<br><small>${age(d[f+'_date'])}</small></td>`}).join('')}</tr>`).join('')}</table>`;
  $('out').innerHTML=h}
+
+$('btnCargarInv').onclick=cargarCostesDesdeInventario;
+$('out').addEventListener('click',e=>{
+ const b=e.target.closest('#btnDescontarRef');
+ if(b&&ultimoLoteRef){
+  const sumar=Boolean($('chkSumarOut')?.checked);
+  aplicarConsumoRefinado(ultimoLoteRef,sumar);
+ }
+});
+
 loadSpec();
 document.querySelectorAll('input,select').forEach(e=>e.onchange=()=>{if(e.id==='res'){loadSpec();$('city').value=RES[e.value][2]}if(['res','tier','ench','srv'].includes(e.id)){$('pr').value=$('pl').value=$('ps').value='';save();load()}else calc()});
 $('go').onclick=load;load();setInterval(load,300000);

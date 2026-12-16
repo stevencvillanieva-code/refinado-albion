@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventario — Albion Calc</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#1b1a16;
+  --card:#292720;
+  --card2:#333027;
+  --ink:#eee7d7;
+  --mut:#b5aa94;
+  --acc:#c5a15b;
+  --acc2:#e2c47d;
+  --good:#91bd7c;
+  --bad:#d17a69;
+  --line:#5b503b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% 0,#302b20 0,var(--bg) 65%);
+  color:var(--ink);
+  font:15px/1.45 Georgia,serif;
+}
+main{max-width:1120px;margin:auto;padding:22px clamp(14px,3vw,34px) 44px}
+h1{
+  font:700 25px/1.2 Georgia,serif;
+  letter-spacing:1px;
+  color:#f0dba9;
+  margin:0 0 20px;
+  padding:0 0 13px;
+  border-bottom:1px solid var(--acc);
+  text-transform:uppercase;
+}
+h1:before{content:'📦  ';color:var(--acc)}
+h2{
+  font:700 15px Georgia,serif;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+  color:#d9bd7d;
+  margin:24px 0 10px;
+  padding-bottom:7px;
+  border-bottom:1px solid #5a4b31;
+}
+section{
+  background:linear-gradient(145deg,#302e26,#24231e);
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:12px 16px;
+  box-shadow:inset 0 1px #fff08,0 5px 15px #0002;
+}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+label{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  color:var(--mut);
+  font:12px/1.35 system-ui,sans-serif;
+}
+input,select{
+  width:100%;
+  font:14px system-ui,sans-serif;
+  color:var(--ink);
+  background:#191914;
+  border:1px solid #62563f;
+  border-radius:4px;
+  padding:9px 10px;
+  min-width:0;
+}
+input:focus,select:focus{
+  outline:none;
+  border-color:var(--acc2);
+  box-shadow:0 0 0 2px #c5a15b25;
+}
+button{
+  font:700 13px system-ui,sans-serif;
+  letter-spacing:.5px;
+  background:linear-gradient(#8b7040,#5c4728);
+  border:1px solid var(--acc);
+  border-radius:5px;
+  color:#fff1cf;
+  padding:10px 14px;
+  cursor:pointer;
+}
+button:hover{filter:brightness(1.13);border-color:var(--acc2)}
+button.sec{
+  background:linear-gradient(#353024,#242118);
+  border-color:#5e5138;
+  color:var(--ink);
+  font-weight:600;
+}
+button.del{
+  padding:5px 9px;
+  font-size:12px;
+  background:linear-gradient(#4a2722,#2e1916);
+  border-color:#8a493e;
+  color:#ffd7d0;
+}
+button.edit{
+  padding:5px 9px;
+  font-size:12px;
+  background:linear-gradient(#3f3724,#292317);
+  border-color:#8f7440;
+  color:#f5deb0;
+  margin-right:4px;
+}
+.edit-panel{
+  margin-top:12px;
+  padding:12px 14px;
+  border:1px solid var(--acc);
+  border-radius:6px;
+  background:#1c1b16;
+}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.sync-bar{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.row{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:7px 0;
+  border-bottom:1px solid #ffffff12;
+  font:14px system-ui,sans-serif;
+}
+.row:last-child{border-bottom:0}
+.good{color:var(--good)}.bad{color:var(--bad)}.mut{color:var(--mut);font-size:12px}
+table{
+  width:100%;
+  border-collapse:collapse;
+  display:block;
+  overflow-x:auto;
+  white-space:nowrap;
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:#24231e;
+  font:12px system-ui,sans-serif;
+}
+th,td{padding:9px 11px;border-bottom:1px solid #514832;text-align:right}
+th{color:#e1c47f;background:#353024;text-align:left}
+th.num,td.num{text-align:right}
+td:first-child,th:first-child{text-align:left}
+#msg{margin-top:10px;font:13px system-ui,sans-serif;color:var(--good);min-height:18px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:460px){main{padding:16px 10px 32px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Inventario</h1>
+
+<h2>Sincronización con Mis Islas</h2>
+<section>
+  <div class="sync-bar">
+    <div>
+      <div id="syncEstado" style="font:600 14px system-ui,sans-serif">Comprobando cosechas de Mis Islas...</div>
+      <div class="mut" id="syncDetalle">Las cosechas sincronizadas entran al almacén con su coste real sin duplicarse.</div>
+    </div>
+    <div class="actions" style="margin-top:0">
+      <button type="button" id="btnSyncIslas">Sincronizar cosechas nuevas</button>
+      <button type="button" class="sec" id="btnRefrescarSync">Actualizar estado</button>
+    </div>
+  </div>
+</section>
+
+<h2>Registrar movimiento de almacén</h2>
+<section>
+  <form id="formMov" autocomplete="off">
+    <div class="grid3">
+      <label>Tipo de movimiento
+        <select id="movTipo">
+          <option value="previo">Stock previo (sin coste / no altera media)</option>
+          <option value="compra">Compra en mercado (con coste)</option>
+          <option value="consumo">Consumo / Salida (descuenta stock)</option>
+        </select>
+      </label>
+      <label>Recurso
+        <select id="recSel"></select>
+      </label>
+      <label id="wrapRecExtra" style="display:none">Nombre del recurso
+        <input type="text" id="recExtra" placeholder="Ej. cardo dragon, alcohol...">
+      </label>
+    </div>
+
+    <div class="grid3" style="margin-top:10px">
+      <label id="lblCant">Cantidad (unidades)
+        <input type="text" inputmode="numeric" id="cant" placeholder="Ej. 500">
+      </label>
+      <label id="lblPrecio">Precio unitario (Silver)
+        <input type="text" inputmode="numeric" id="precio" value="0">
+      </label>
+      <label>Nota / Referencia (opcional)
+        <input type="text" id="nota" placeholder="Ej. Baúl previo, Caerleon...">
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="submit">Aplicar movimiento</button>
+      <button type="button" class="sec" id="btnLimpiarMov">Limpiar</button>
+    </div>
+    <div id="msg" role="status"></div>
+  </form>
+</section>
+
+<h2>Stock y coste medio por recurso</h2>
+<section id="resStock"></section>
+
+<h2>Historial de movimientos</h2>
+<section>
+  <div id="panelEdicionMov"></div>
+  <div id="tablaMovs"></div>
+  <div class="actions">
+    <button type="button" class="sec" id="btnExportCsv">Exportar CSV</button>
+    <button type="button" class="sec" id="btnExportJson">Exportar JSON</button>
+    <button type="button" class="sec" id="btnImportTrigger">Importar JSON</button>
+    <button type="button" class="del" id="btnVaciarInv">Vaciar inventario</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+  </div>
+</section>
+</main>
+
+<script>
+const INV_KEY = 'inventario-v1';
+const ISLAS_KEY = 'islas-v1';
+
+const RECURSOS_BASE = [
+  'dedalera elusiva',
+  'gordolobo de fuego',
+  'cardo dragon',
+  'milenrama demoniaca',
+  'calabaza',
+  'huevo de ganso',
+  'leche de vaca'
+];
+
+const ALIAS = {
+  'gordolobo': 'gordolobo de fuego',
+  'gordolbo': 'gordolobo de fuego',
+  'delalera elusiva': 'dedalera elusiva',
+  'huevos de ganso': 'huevo de ganso',
+  'gordolbo de fuego': 'gordolobo de fuego'
+};
+
+const $ = id => document.getElementById(id);
+
+let inv = {
+  cosechasImportadas: [],
+  movimientos: []
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(INV_KEY) || '{}');
+  if (Array.isArray(saved.cosechasImportadas)) inv.cosechasImportadas = saved.cosechasImportadas;
+  if (Array.isArray(saved.movimientos)) inv.movimientos = saved.movimientos;
+} catch (e) {}
+
+function saveInv() {
+  try {
+    localStorage.setItem(INV_KEY, JSON.stringify(inv));
+  } catch (e) {}
+}
+
+function leerIslas() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ISLAS_KEY) || '{}');
+    return Array.isArray(raw.registros) ? raw.registros : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function parseNum(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  const s = String(v || '').trim().replace(/\s+/g, '');
+  if (!s) return 0;
+  if (s.includes('.') && s.includes(',')) {
+    const n = Number(s.replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(n) ? n : 0;
+  }
+  if (s.includes('.')) {
+    const n = Number(s.replace(/\./g, ''));
+    return Number.isFinite(n) ? n : 0;
+  }
+  const n = Number(s.replace(',', '.'));
+  return Number.isFinite(n) ? n : 0;
+}
+
+const fmtInt = n => Math.round(n || 0).toLocaleString('es-ES', { maximumFractionDigits: 0 });
+const fmtDec = n => (Number.isFinite(n) ? n : 0).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+})[char]);
+
+function normalizarRecurso(nombre) {
+  const limpio = String(nombre || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!limpio) return '';
+  return ALIAS[limpio] || limpio;
+}
+
+function hoyISO() {
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+// Calcula estado actual por recurso manteniendo el stock previo sin coste separado
+// para que no altere el coste medio real de las unidades con coste conocido.
+function calcularAlmacen() {
+  const mapa = {};
+  const asegurar = rec => {
+    if (!mapa[rec]) {
+      mapa[rec] = {
+        recurso: rec,
+        stockConCoste: 0,
+        gastoConCoste: 0,
+        stockSinCoste: 0,
+        stockIsla: 0,
+        stockCompra: 0
+      };
+    }
+    return mapa[rec];
+  };
+
+  for (const m of inv.movimientos) {
+    const rec = normalizarRecurso(m.recurso);
+    if (!rec) continue;
+    const item = asegurar(rec);
+    const cant = Math.max(0, Number(m.cantidad) || 0);
+
+    if (m.origen === 'isla') {
+      const gasto = Math.max(0, Number(m.gastoTotal) || 0);
+      item.stockConCoste += cant;
+      item.gastoConCoste += gasto;
+      item.stockIsla += cant;
+    } else if (m.origen === 'compra') {
+      const precio = Math.max(0, Number(m.precioUnitario) || 0);
+      item.stockConCoste += cant;
+      item.gastoConCoste += cant * precio;
+      item.stockCompra += cant;
+    } else if (m.origen === 'previo') {
+      item.stockSinCoste += cant;
+    } else if (m.origen === 'consumo') {
+      let restante = cant;
+      // Primero descuenta del stock sin coste si existe, luego del stock con coste
+      if (item.stockSinCoste > 0) {
+        const usadoPrev = Math.min(item.stockSinCoste, restante);
+        item.stockSinCoste -= usadoPrev;
+        restante -= usadoPrev;
+      }
+      if (restante > 0 && item.stockConCoste > 0) {
+        const usadoCoste = Math.min(item.stockConCoste, restante);
+        const cuActual = item.gastoConCoste / item.stockConCoste;
+        item.stockConCoste -= usadoCoste;
+        item.gastoConCoste = Math.max(0, item.gastoConCoste - (usadoCoste * cuActual));
+        restante -= usadoCoste;
+      }
+      if (restante > 0) {
+        // Si se consume más de lo registrado, queda en negativo sobre stock sin coste
+        item.stockSinCoste -= restante;
+      }
+    }
+  }
+
+  return Object.values(mapa).map(it => {
+    const costeMedio = it.stockConCoste > 0 ? (it.gastoConCoste / it.stockConCoste) : 0;
+    const stockTotal = it.stockConCoste + it.stockSinCoste;
+    const valorTotal = it.stockConCoste * costeMedio;
+    return { ...it, costeMedio, stockTotal, valorTotal };
+  }).sort((a, b) => a.recurso.localeCompare(b.recurso, 'es'));
+}
+
+function poblarRecursos() {
+  const enMovs = inv.movimientos.map(m => normalizarRecurso(m.recurso)).filter(Boolean);
+  const enIslas = leerIslas().map(r => normalizarRecurso(r.recurso)).filter(Boolean);
+  const todos = [...new Set([...RECURSOS_BASE, ...enMovs, ...enIslas])].sort((a, b) => a.localeCompare(b, 'es'));
+  const prev = $('recSel').value;
+  $('recSel').innerHTML = todos.map(r => `<option value="${r}">${r}</option>`).join('') + '<option value="__nuevo__">+ Otro recurso...</option>';
+  if (prev && [...$('recSel').options].some(o => o.value === prev)) $('recSel').value = prev;
+  $('wrapRecExtra').style.display = $('recSel').value === '__nuevo__' ? '' : 'none';
+}
+
+function actualizarCamposMov() {
+  const tipo = $('movTipo').value;
+  if (tipo === 'previo') {
+    $('lblCant').firstChild.textContent = 'Cantidad ya guardada (sin coste)';
+    $('lblPrecio').style.display = 'none';
+    $('precio').value = '0';
+  } else if (tipo === 'compra') {
+    $('lblCant').firstChild.textContent = 'Cantidad comprada (unidades)';
+    $('lblPrecio').style.display = '';
+    $('lblPrecio').firstChild.textContent = 'Precio por unidad (Silver)';
+  } else {
+    $('lblCant').firstChild.textContent = 'Cantidad consumida / retirada';
+    $('lblPrecio').style.display = 'none';
+    $('precio').value = '0';
+  }
+}
+
+function renderSync() {
+  const regs = leerIslas();
+  const importadosSet = new Set(inv.cosechasImportadas);
+  const pendientes = regs.filter(r => r && r.id && !importadosSet.has(r.id));
+
+  if (!regs.length) {
+    $('syncEstado').innerHTML = 'No hay cosechas registradas todavía en <span class="mut">Mis Islas</span>.';
+    $('btnSyncIslas').disabled = true;
+    return;
+  }
+
+  $('btnSyncIslas').disabled = pendientes.length === 0;
+  if (pendientes.length > 0) {
+    const uds = pendientes.reduce((acc, r) => acc + Math.max(0, Number(r.obtenidos) || 0), 0);
+    $('syncEstado').innerHTML = `<span class="good">Hay ${pendientes.length} cosecha(s) nueva(s) (${fmtInt(uds)} uds.) listas para sincronizar.</span>`;
+  } else {
+    $('syncEstado').innerHTML = 'Todo sincronizado con <span class="mut">Mis Islas</span> (0 cosechas pendientes).';
+  }
+}
+
+function renderStock() {
+  const items = calcularAlmacen();
+  if (!items.length) {
+    $('resStock').innerHTML = '<p class="mut">El inventario está vacío. Sincroniza cosechas de Mis Islas o registra stock previo/compras.</p>';
+    return;
+  }
+
+  const valorGlobal = items.reduce((a, b) => a + b.valorTotal, 0);
+  const udsGlobal = items.reduce((a, b) => a + b.stockTotal, 0);
+
+  let html = `
+    <div class="row"><span>Unidades totales en almacén</span><b>${fmtInt(udsGlobal)}</b></div>
+    <div class="row"><span>Valor total estimado (unidades con coste conocido)</span><b>${fmtInt(valorGlobal)} Silver</b></div>
+    <div style="margin-top:12px"></div>
+    <table><thead><tr>
+      <th>Recurso</th>
+      <th class="num">Stock total</th>
+      <th class="num">Con coste</th>
+      <th class="num">Previo sin coste</th>
+      <th class="num">Coste medio real</th>
+      <th class="num">Valor almacén</th>
+    </tr></thead><tbody>`;
+
+  for (const it of items) {
+    const cuTxt = it.stockConCoste > 0 ? `<b>${fmtDec(it.costeMedio)}</b> Silver` : '<span class="mut">Sin coste</span>';
+    html += `<tr>
+      <td>${it.recurso}</td>
+      <td class="num"><b>${fmtInt(it.stockTotal)}</b></td>
+      <td class="num">${fmtInt(it.stockConCoste)}</td>
+      <td class="num">${fmtInt(it.stockSinCoste)}</td>
+      <td class="num">${cuTxt}</td>
+      <td class="num">${fmtInt(it.valorTotal)}</td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  $('resStock').innerHTML = html;
+}
+
+function renderMovs() {
+  if (!inv.movimientos.length) {
+    $('tablaMovs').innerHTML = '<p class="mut">No hay movimientos registrados.</p>';
+    $('panelEdicionMov').innerHTML = '';
+    return;
+  }
+
+  const etiquetaOrigen = o => {
+    if (o === 'isla') return 'Isla (cosecha)';
+    if (o === 'compra') return 'Compra';
+    if (o === 'previo') return 'Previo (sin coste)';
+    if (o === 'consumo') return 'Consumo';
+    return o;
+  };
+
+  const ordenados = [...inv.movimientos].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  let html = `<table><thead><tr>
+    <th>Fecha</th>
+    <th>Origen</th>
+    <th>Recurso</th>
+    <th class="num">Cantidad</th>
+    <th class="num">Coste / ud.</th>
+    <th class="num">Total</th>
+    <th>Nota</th>
+    <th>Acciones</th>
+  </tr></thead><tbody>`;
+
+  for (const m of ordenados) {
+    const cant = Number(m.cantidad) || 0;
+    const total = m.origen === 'isla'
+      ? (Number(m.gastoTotal) || 0)
+      : (m.origen === 'compra' ? cant * (Number(m.precioUnitario) || 0) : 0);
+    const cu = cant > 0 && total > 0 ? total / cant : 0;
+
+    html += `<tr>
+      <td>${escapeHtml(m.fecha || '—')}</td>
+      <td>${escapeHtml(etiquetaOrigen(m.origen))}</td>
+      <td>${escapeHtml(normalizarRecurso(m.recurso))}</td>
+      <td class="num">${m.origen === 'consumo' ? '-' : '+'}${fmtInt(cant)}</td>
+      <td class="num">${cu > 0 ? fmtDec(cu) : '<span class="mut">—</span>'}</td>
+      <td class="num">${total > 0 ? fmtInt(total) : '<span class="mut">—</span>'}</td>
+      <td>${escapeHtml(m.nota || '—')}</td>
+      <td>
+        <button type="button" class="edit" data-id="${escapeHtml(m.id)}">Editar</button>
+        <button type="button" class="del" data-id="${escapeHtml(m.id)}">Borrar</button>
+      </td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  $('tablaMovs').innerHTML = html;
+}
+
+function abrirEditorMov(id) {
+  const m = inv.movimientos.find(x => x.id === id);
+  if (!m) return;
+
+  const esCompra = m.origen === 'compra';
+  const esIsla = m.origen === 'isla';
+
+  $('panelEdicionMov').innerHTML = `
+    <div class="edit-panel">
+      <div style="font:700 13px system-ui,sans-serif;color:var(--acc2);margin-bottom:10px;text-transform:uppercase">
+        Editando movimiento (${escapeHtml(m.fecha || 'sin fecha')})
+      </div>
+      <div class="grid3">
+        <label>Origen / Tipo
+          <select id="edOrigen">
+            ${esIsla ? '<option value="isla" selected>Isla (cosecha)</option>' : ''}
+            <option value="previo" ${m.origen === 'previo' ? 'selected' : ''}>Stock previo (sin coste)</option>
+            <option value="compra" ${esCompra ? 'selected' : ''}>Compra en mercado (con coste)</option>
+            <option value="consumo" ${m.origen === 'consumo' ? 'selected' : ''}>Consumo / Salida</option>
+          </select>
+        </label>
+        <label>Recurso
+          <input type="text" id="edRecurso" value="${escapeHtml(normalizarRecurso(m.recurso))}">
+        </label>
+        <label>Cantidad (unidades)
+          <input type="text" inputmode="numeric" id="edCant" value="${escapeHtml(m.cantidad == null ? 0 : m.cantidad)}">
+        </label>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <label id="edLblCoste">${esIsla ? 'Gasto total de la cosecha (Silver)' : 'Precio unitario (Silver)'}
+          <input type="text" inputmode="numeric" id="edCoste" value="${escapeHtml(esIsla ? (m.gastoTotal == null ? 0 : m.gastoTotal) : (m.precioUnitario == null ? 0 : m.precioUnitario))}">
+        </label>
+        <label>Nota
+          <input type="text" id="edNota" value="${escapeHtml(m.nota || '')}">
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" id="btnGuardarEd" data-id="${escapeHtml(m.id)}">Guardar cambios</button>
+        <button type="button" class="sec" id="btnCancelarEd">Cancelar</button>
+      </div>
+    </div>
+  `;
+
+  $('edOrigen').addEventListener('change', () => {
+    const org = $('edOrigen').value;
+    $('edLblCoste').firstChild.textContent = org === 'isla'
+      ? 'Gasto total de la cosecha (Silver)'
+      : 'Precio unitario (Silver)';
+    if (org === 'previo' || org === 'consumo') $('edCoste').value = '0';
+  });
+
+  $('btnCancelarEd').addEventListener('click', () => {
+    $('panelEdicionMov').innerHTML = '';
+  });
+
+  $('btnGuardarEd').addEventListener('click', () => {
+    const recNorm = normalizarRecurso($('edRecurso').value);
+    const cant = Math.max(0, parseNum($('edCant').value));
+    const costeVal = Math.max(0, parseNum($('edCoste').value));
+    const origen = $('edOrigen').value;
+    const nota = ($('edNota').value || '').trim();
+
+    if (!recNorm) {
+      $('msg').style.color = 'var(--bad)';
+      $('msg').textContent = 'El nombre del recurso no puede quedar vacío.';
+      return;
+    }
+    if (cant <= 0) {
+      $('msg').style.color = 'var(--bad)';
+      $('msg').textContent = 'La cantidad debe ser mayor que 0.';
+      return;
+    }
+
+    m.origen = origen;
+    m.recurso = recNorm;
+    m.cantidad = cant;
+    m.nota = nota;
+
+    if (origen === 'isla') {
+      m.gastoTotal = costeVal;
+      m.precioUnitario = cant > 0 ? costeVal / cant : 0;
+    } else if (origen === 'compra') {
+      m.precioUnitario = costeVal;
+      m.gastoTotal = cant * costeVal;
+    } else {
+      m.precioUnitario = 0;
+      m.gastoTotal = 0;
+    }
+
+    saveInv();
+    $('panelEdicionMov').innerHTML = '';
+    renderTodo();
+    $('msg').style.color = 'var(--good)';
+    $('msg').textContent = `Movimiento de "${recNorm}" actualizado.`;
+  });
+}
+
+function renderTodo() {
+  poblarRecursos();
+  renderSync();
+  renderStock();
+  renderMovs();
+}
+
+$('btnSyncIslas').addEventListener('click', () => {
+  const regs = leerIslas();
+  const importadosSet = new Set(inv.cosechasImportadas);
+  const pendientes = regs.filter(r => r && r.id && !importadosSet.has(r.id));
+
+  if (!pendientes.length) {
+    renderSync();
+    return;
+  }
+
+  let agregados = 0;
+  for (const r of pendientes) {
+    const rec = normalizarRecurso(r.recurso);
+    const obt = Math.max(0, Number(r.obtenidos) || 0);
+    const gasto = Math.max(0, Number(r.gastoTotal) || 0);
+    if (!rec || obt <= 0) {
+      inv.cosechasImportadas.push(r.id);
+      continue;
+    }
+    inv.movimientos.push({
+      id: `mov-isla-${r.id}`,
+      cosechaId: r.id,
+      ts: Date.now() + agregados,
+      fecha: r.fecha || hoyISO(),
+      origen: 'isla',
+      recurso: rec,
+      cantidad: obt,
+      precioUnitario: obt > 0 ? gasto / obt : 0,
+      gastoTotal: gasto,
+      nota: r.islaNombre ? `Isla: ${r.islaNombre}` : 'Cosecha de isla'
+    });
+    inv.cosechasImportadas.push(r.id);
+    agregados++;
+  }
+
+  saveInv();
+  renderTodo();
+  $('msg').style.color = 'var(--good)';
+  $('msg').textContent = `Sincronizadas ${agregados} cosecha(s) desde Mis Islas al inventario.`;
+});
+
+$('btnRefrescarSync').addEventListener('click', () => {
+  renderTodo();
+  $('msg').style.color = 'var(--mut)';
+  $('msg').textContent = 'Estado de sincronización actualizado.';
+});
+
+$('movTipo').addEventListener('change', actualizarCamposMov);
+$('recSel').addEventListener('change', () => {
+  $('wrapRecExtra').style.display = $('recSel').value === '__nuevo__' ? '' : 'none';
+});
+
+$('formMov').addEventListener('submit', e => {
+  e.preventDefault();
+  const sel = $('recSel').value;
+  const rec = normalizarRecurso(sel === '__nuevo__' ? $('recExtra').value : sel);
+  const cant = Math.max(0, parseNum($('cant').value));
+  const precio = Math.max(0, parseNum($('precio').value));
+  const origen = $('movTipo').value;
+  const nota = ($('nota').value || '').trim();
+
+  if (!rec) {
+    $('msg').style.color = 'var(--bad)';
+    $('msg').textContent = 'Selecciona o escribe un nombre de recurso.';
+    return;
+  }
+  if (cant <= 0) {
+    $('msg').style.color = 'var(--bad)';
+    $('msg').textContent = 'Indica una cantidad mayor que 0.';
+    return;
+  }
+
+  inv.movimientos.push({
+    id: `mov-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    ts: Date.now(),
+    fecha: hoyISO(),
+    origen,
+    recurso: rec,
+    cantidad: cant,
+    precioUnitario: origen === 'compra' ? precio : 0,
+    gastoTotal: origen === 'compra' ? cant * precio : 0,
+    nota: nota || (origen === 'previo' ? 'Stock previo sin coste' : '')
+  });
+
+  saveInv();
+  renderTodo();
+  $('cant').value = '';
+  $('nota').value = '';
+  if (sel === '__nuevo__') $('recExtra').value = '';
+  $('msg').style.color = 'var(--good)';
+  $('msg').textContent = `Movimiento aplicado a "${rec}".`;
+});
+
+$('btnLimpiarMov').addEventListener('click', () => {
+  $('cant').value = '';
+  $('precio').value = '0';
+  $('nota').value = '';
+  $('recExtra').value = '';
+  $('msg').textContent = '';
+});
+
+$('tablaMovs').addEventListener('click', e => {
+  const btnEdit = e.target.closest('button.edit');
+  if (btnEdit) {
+    abrirEditorMov(btnEdit.dataset.id);
+    return;
+  }
+
+  const btn = e.target.closest('button.del');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  const mov = inv.movimientos.find(m => m.id === id);
+  if (mov && mov.cosechaId) {
+    inv.cosechasImportadas = inv.cosechasImportadas.filter(cid => cid !== mov.cosechaId);
+  }
+  inv.movimientos = inv.movimientos.filter(m => m.id !== id);
+  if ($('btnGuardarEd')?.dataset.id === id) $('panelEdicionMov').innerHTML = '';
+  saveInv();
+  renderTodo();
+  $('msg').style.color = 'var(--mut)';
+  $('msg').textContent = 'Movimiento eliminado.';
+});
+
+let confVaciarInv = false;
+let timerVaciarInv = null;
+$('btnVaciarInv').addEventListener('click', () => {
+  if (!inv.movimientos.length && !inv.cosechasImportadas.length) {
+    $('msg').style.color = 'var(--mut)';
+    $('msg').textContent = 'El inventario ya está vacío.';
+    return;
+  }
+  if (!confVaciarInv) {
+    confVaciarInv = true;
+    $('btnVaciarInv').textContent = 'Confirmar vaciar todo';
+    $('msg').style.color = 'var(--bad)';
+    $('msg').textContent = 'Pulsa "Confirmar vaciar todo" de nuevo para borrar el inventario.';
+    clearTimeout(timerVaciarInv);
+    timerVaciarInv = setTimeout(() => {
+      confVaciarInv = false;
+      $('btnVaciarInv').textContent = 'Vaciar inventario';
+    }, 4500);
+    return;
+  }
+  clearTimeout(timerVaciarInv);
+  confVaciarInv = false;
+  $('btnVaciarInv').textContent = 'Vaciar inventario';
+  inv = { cosechasImportadas: [], movimientos: [] };
+  saveInv();
+  renderTodo();
+  $('msg').style.color = 'var(--good)';
+  $('msg').textContent = 'Inventario vaciado.';
+});
+
+function descargar(nombre, contenido, mime) {
+  const blob = new Blob([contenido], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+$('btnExportJson').addEventListener('click', () => {
+  descargar('albion-inventario-backup.json', JSON.stringify(inv, null, 2), 'application/json');
+});
+
+$('btnExportCsv').addEventListener('click', () => {
+  const items = calcularAlmacen();
+  const cab = ['Recurso', 'Stock_Total', 'Stock_Con_Coste', 'Stock_Previo_Sin_Coste', 'Coste_Medio_Real', 'Valor_Almacen'];
+  const filas = [cab.join(';')];
+  for (const it of items) {
+    filas.push([
+      `"${it.recurso}"`,
+      it.stockTotal,
+      it.stockConCoste,
+      it.stockSinCoste,
+      it.costeMedio.toFixed(2).replace('.', ','),
+      it.valorTotal.toFixed(2).replace('.', ',')
+    ].join(';'));
+  }
+  descargar('inventario_albion.csv', filas.join('\n'), 'text/csv;charset=utf-8');
+});
+
+$('btnImportTrigger').addEventListener('click', () => $('fileImport').click());
+$('fileImport').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (Array.isArray(data.movimientos)) {
+      for (const m of data.movimientos) {
+        if (!m || !m.recurso) continue;
+        inv.movimientos.push({
+          ...m,
+          id: m.id || `imp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          ts: Number(m.ts) || Date.now(),
+          recurso: normalizarRecurso(m.recurso)
+        });
+      }
+    }
+    if (Array.isArray(data.cosechasImportadas)) {
+      inv.cosechasImportadas = [...new Set([...inv.cosechasImportadas, ...data.cosechasImportadas])];
+    }
+    saveInv();
+    renderTodo();
+    $('msg').style.color = 'var(--good)';
+    $('msg').textContent = 'Respaldo de inventario importado.';
+  } catch (err) {
+    $('msg').style.color = 'var(--bad)';
+    $('msg').textContent = 'No se pudo leer el archivo JSON.';
+  }
+  e.target.value = '';
+});
+
+actualizarCamposMov();
+renderTodo();
+</script>
+</body>
+</html>

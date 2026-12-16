@@ -1,10 +1,40 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Albion Calc</title>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Albion Calc</title>
+<meta name="theme-color" content="#171714">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Albion Calc">
-<style>:root{--bg:#eef1ee;--card:#fff;--ink:#1c2a2a;--acc:#6b3fa0}@media(prefers-color-scheme:dark){:root{--bg:#121a1b;--card:#1b2627;--ink:#e8efec;--acc:#c29cf0;color-scheme:dark}}
-html,body{height:100%;margin:0;background:var(--bg)}body{display:flex;flex-direction:column;box-sizing:border-box;padding-top:env(safe-area-inset-top)}
-iframe{flex:1;border:0;width:100%;min-height:0}nav{display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
-button{flex:1;border:0;border-top:4px solid transparent;background:none;color:var(--ink);font:600 15px system-ui;padding:12px}button.on{border-color:var(--acc);color:var(--acc)}</style></head><body>
-<iframe id="r" src="refinado.html" title="Refinado"></iframe><iframe id="p" src="pociones.html" title="Pociones" hidden></iframe>
-<nav><button data-v="r">⚒️ Refinado</button><button data-v="p">🧪 Pociones</button></nav>
-<script>function ver(v){for(const f of document.querySelectorAll('iframe'))f.hidden=f.id!==v;for(const b of document.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===v);try{localStorage.setItem('tab',v)}catch(e){}}
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>ver(b.dataset.v));let v='r';try{v=localStorage.getItem('tab')==='p'?'p':'r'}catch(e){}ver(v)</script></body></html>
+<style>
+:root{color-scheme:dark;--bg:#171714;--panel:#24231e;--panel2:#302d25;--gold:#c5a15b;--gold2:#e1c47f;--ink:#eee7d7;--muted:#a9a08e;--line:#5b503b}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% -20%,#393326 0,#1d1c17 48%,#121210 100%);color:var(--ink);font:15px/1.4 Georgia,serif;padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px clamp(14px,3vw,34px);border-bottom:1px solid #78633d;background:linear-gradient(180deg,#302b20,#1d1c17);box-shadow:0 4px 18px #0008;z-index:2}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.crest{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:8px;background:linear-gradient(145deg,#4a3c25,#211e17);color:var(--gold2);font-size:23px;box-shadow:inset 0 0 0 3px #0004}.brand strong{display:block;color:#f1dfb6;font-size:19px;letter-spacing:2px;text-transform:uppercase}.brand small{display:block;color:var(--muted);font:10px/1.4 system-ui;letter-spacing:2px;text-transform:uppercase}
+.status{color:#c6b995;font:11px system-ui;letter-spacing:1px;text-transform:uppercase}.workspace{flex:1;min-height:0;padding:14px clamp(8px,2vw,24px) 0}.frame{width:100%;height:100%;border:1px solid #625338;border-bottom:0;border-radius:9px 9px 0 0;background:#1a1915;box-shadow:0 0 30px #0008;display:block}.frame[hidden]{display:none}
+nav{display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#171612;border-top:1px solid #5b4b30}
+nav button{min-width:120px;max-width:240px;flex:1;border:1px solid #665638;border-radius:5px;padding:11px 12px;background:linear-gradient(#353024,#242118);color:#c9b991;font:700 12px system-ui;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+nav button:hover{border-color:var(--gold);color:#f3dfb2}nav button.on{background:linear-gradient(#806637,#4a3920);border-color:#e0bf76;color:#fff0c8;box-shadow:inset 0 1px #fff3,0 0 12px #b58b3b33}
+@media(max-width:600px){.top{padding:10px 12px}.brand strong{font-size:16px}.crest{width:36px;height:36px}.status{display:none}.workspace{padding:8px 6px 0}nav{gap:6px;padding-left:8px;padding-right:8px}nav button{min-width:0;padding:12px 6px;font-size:11px}}
+</style></head>
+<body>
+<header class="top"><div class="brand"><div class="crest">⚒</div><div><strong>Albion Calc</strong><small>Herramientas de artesanía</small></div></div><div class="status">Companion de fabricación</div></header>
+<div class="workspace">
+  <iframe class="frame" id="r" src="refinado.html" title="Calculadora de refinamiento"></iframe>
+  <iframe class="frame" id="p" src="pociones.html" title="Calculadora de pociones" hidden></iframe>
+  <iframe class="frame" id="i" src="islas.html" title="Mis Islas" hidden></iframe>
+  <iframe class="frame" id="v" src="inventario.html" title="Inventario" hidden></iframe>
+</div>
+<nav aria-label="Herramientas">
+  <button data-v="r">⚒ &nbsp; Refinamiento</button>
+  <button data-v="p">⚗ &nbsp; Alquimia</button>
+  <button data-v="i">🏝 &nbsp; Islas</button>
+  <button data-v="v">📦 &nbsp; Inventario</button>
+</nav>
+<script>
+const TABS=['r','p','i','v'];
+// Si otra pestaña cambia el inventario o las islas, se recarga al abrirla
+let actual='';const sucias=new Set();
+addEventListener('storage',e=>{if(['inventario-v1','islas-v1',null].includes(e.key))document.querySelectorAll('iframe').forEach(f=>{if(f.id!==actual)sucias.add(f.id)})});
+function ver(v){actual=v;if(sucias.delete(v))document.getElementById(v).contentWindow.location.reload();for(const f of document.querySelectorAll('iframe'))f.hidden=f.id!==v;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.v===v);try{localStorage.setItem('tab',v)}catch(e){}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>ver(b.dataset.v));let v='r';try{const s=localStorage.getItem('tab');if(TABS.includes(s))v=s}catch(e){}ver(v);
+</script></body></html>

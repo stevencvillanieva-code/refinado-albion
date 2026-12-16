@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis Islas — Albion Calc</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#1b1a16;
+  --card:#292720;
+  --card2:#333027;
+  --ink:#eee7d7;
+  --mut:#b5aa94;
+  --acc:#c5a15b;
+  --acc2:#e2c47d;
+  --good:#91bd7c;
+  --bad:#d17a69;
+  --line:#5b503b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% 0,#302b20 0,var(--bg) 65%);
+  color:var(--ink);
+  font:15px/1.45 Georgia,serif;
+}
+main{max-width:1120px;margin:auto;padding:22px clamp(14px,3vw,34px) 44px}
+h1{
+  font:700 25px/1.2 Georgia,serif;
+  letter-spacing:1px;
+  color:#f0dba9;
+  margin:0 0 20px;
+  padding:0 0 13px;
+  border-bottom:1px solid var(--acc);
+  text-transform:uppercase;
+}
+h1:before{content:'🏝  ';color:var(--acc)}
+h2{
+  font:700 15px Georgia,serif;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+  color:#d9bd7d;
+  margin:24px 0 10px;
+  padding-bottom:7px;
+  border-bottom:1px solid #5a4b31;
+}
+section{
+  background:linear-gradient(145deg,#302e26,#24231e);
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:12px 16px;
+  box-shadow:inset 0 1px #fff08,0 5px 15px #0002;
+}
+.recurso-box{
+  margin-top:12px;
+  padding:12px 14px;
+  border:1px solid #66573b;
+  border-radius:6px;
+  background:linear-gradient(145deg,#28261f,#1f1e19);
+}
+.recurso-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding-bottom:8px;
+  margin-bottom:10px;
+  border-bottom:1px solid #ffffff14;
+  color:var(--acc2);
+  font:700 13px system-ui,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+label{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  color:var(--mut);
+  font:12px/1.35 system-ui,sans-serif;
+}
+input,select{
+  width:100%;
+  font:14px system-ui,sans-serif;
+  color:var(--ink);
+  background:#191914;
+  border:1px solid #62563f;
+  border-radius:4px;
+  padding:9px 10px;
+  min-width:0;
+}
+input:focus,select:focus{
+  outline:none;
+  border-color:var(--acc2);
+  box-shadow:0 0 0 2px #c5a15b25;
+}
+button{
+  font:700 13px system-ui,sans-serif;
+  letter-spacing:.5px;
+  background:linear-gradient(#8b7040,#5c4728);
+  border:1px solid var(--acc);
+  border-radius:5px;
+  color:#fff1cf;
+  padding:10px 14px;
+  cursor:pointer;
+}
+button:hover{filter:brightness(1.13);border-color:var(--acc2)}
+button.sec{
+  background:linear-gradient(#353024,#242118);
+  border-color:#5e5138;
+  color:var(--ink);
+  font-weight:600;
+}
+button.del{
+  padding:5px 9px;
+  font-size:12px;
+  background:linear-gradient(#4a2722,#2e1916);
+  border-color:#8a493e;
+  color:#ffd7d0;
+}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.preview{
+  margin-top:12px;
+  padding:10px 12px;
+  border:1px solid #6a5939;
+  border-radius:5px;
+  background:#1c1b16;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:10px 18px;
+  font:13px system-ui,sans-serif;
+}
+.preview b{color:var(--acc2);font-size:15px}
+.mini-prev{
+  margin-top:8px;
+  font:12px system-ui,sans-serif;
+  color:var(--mut);
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 16px;
+}
+.mini-prev span b{color:var(--ink)}
+.row{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:7px 0;
+  border-bottom:1px solid #ffffff12;
+  font:14px system-ui,sans-serif;
+}
+.row:last-child{border-bottom:0}
+.good{color:var(--good)}.bad{color:var(--bad)}.mut{color:var(--mut);font-size:12px}
+table{
+  width:100%;
+  border-collapse:collapse;
+  display:block;
+  overflow-x:auto;
+  white-space:nowrap;
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:#24231e;
+  font:12px system-ui,sans-serif;
+}
+th,td{padding:9px 11px;border-bottom:1px solid #514832;text-align:right}
+th{color:#e1c47f;background:#353024;text-align:left}
+th.num,td.num{text-align:right}
+td:first-child,th:first-child{text-align:left}
+#msg{margin-top:10px;font:13px system-ui,sans-serif;color:var(--good);min-height:18px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:460px){main{padding:16px 10px 32px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Mis Islas</h1>
+
+<h2>Registrar cosecha / ciclo</h2>
+<section>
+  <form id="formIsla" autocomplete="off">
+    <div class="grid3">
+      <label>Nombre de la isla
+        <input type="text" id="islaNombre" list="listaIslas" placeholder="Ej. lynhurt potasio2, lynhurt kibo">
+        <datalist id="listaIslas"></datalist>
+      </label>
+      <label>Cantidad de recursos de la isla
+        <input type="text" inputmode="numeric" id="cantRecursos" value="2">
+      </label>
+      <label>Fecha del registro
+        <input type="date" id="fecha">
+      </label>
+    </div>
+
+    <div class="grid2" style="margin-top:10px">
+      <label>Ciudad / Nota (opcional)
+        <input type="text" id="ciudad" list="listaCiudades" placeholder="Ej. Lymhurst, Fort Sterling...">
+        <datalist id="listaCiudades"></datalist>
+      </label>
+      <label>Hora (opcional)
+        <input type="time" step="1" id="hora">
+      </label>
+    </div>
+
+    <div id="contenedorRecursos"></div>
+
+    <div class="preview" id="preview" style="flex-direction:column;gap:8px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 18px">
+        <span>Gasto total de la isla: <b id="prevGasto">0</b> Silver</span>
+        <span>Unidades cosechadas: <b id="prevObt">0</b></span>
+        <span>Coste medio de la cosecha: <b id="prevUnit">0</b> Silver / ud.</span>
+      </div>
+      <div id="prevDesglose" style="display:none;border-top:1px solid #ffffff14;padding-top:8px"></div>
+    </div>
+
+    <div class="actions">
+      <button type="submit">Guardar cosecha de la isla</button>
+      <button type="button" class="sec" id="btnLimpiar">Limpiar campos</button>
+    </div>
+    <div id="msg" role="status"></div>
+  </form>
+</section>
+
+<h2>Resumen general y por recurso</h2>
+<section id="resGeneral"></section>
+
+<h2>Comparación de ciclos (bloques de 3 días)</h2>
+<section id="resCiclos"></section>
+
+<h2>Historial de cosechas</h2>
+<section>
+  <div class="grid3" style="margin-bottom:12px">
+    <label>Filtrar por isla
+      <select id="fIsla"><option value="">Todas las islas</option></select>
+    </label>
+    <label>Filtrar por recurso
+      <select id="fRecurso"><option value="">Todos los recursos</option></select>
+    </label>
+    <label>Buscar texto (isla / ciudad / recurso)
+      <input type="text" id="fTexto" placeholder="Ej. potasio2, cardo...">
+    </label>
+  </div>
+  <div id="tablaHist"></div>
+  <div class="actions">
+    <button type="button" class="sec" id="btnExportCsv">Exportar CSV</button>
+    <button type="button" class="sec" id="btnExportJson">Exportar JSON</button>
+    <button type="button" class="sec" id="btnImportTrigger">Importar CSV / JSON</button>
+    <button type="button" class="del" id="btnVaciarHist">Vaciar historial</button>
+    <input type="file" id="fileImport" accept=".csv,.json,text/csv,application/json" hidden>
+  </div>
+</section>
+</main>
+
+<script>
+const STORAGE_KEY = 'islas-v1';
+
+// Lista cerrada de recursos estándar y sus alias para evitar duplicados o erratas
+const CATALOGO = {
+  cultivo: [
+    'dedalera elusiva',
+    'gordolobo de fuego',
+    'cardo dragon',
+    'milenrama demoniaca',
+    'calabaza'
+  ],
+  animal: [
+    'huevo de ganso',
+    'leche de vaca'
+  ]
+};
+
+const ALIAS = {
+  'gordolobo': 'gordolobo de fuego',
+  'gordolbo': 'gordolobo de fuego',
+  'delalera elusiva': 'dedalera elusiva',
+  'huevos de ganso': 'huevo de ganso',
+  'gordolbo de fuego': 'gordolobo de fuego'
+};
+
+const $ = id => document.getElementById(id);
+
+let state = { registros: [] };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  if (Array.isArray(saved.registros)) state.registros = saved.registros;
+} catch (e) {}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function parseNum(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  const s = String(v || '').trim().replace(/\s+/g, '');
+  if (!s) return 0;
+  if (s.includes('.') && s.includes(',')) {
+    const n = Number(s.replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(n) ? n : 0;
+  }
+  if (s.includes('.')) {
+    const n = Number(s.replace(/\./g, ''));
+    return Number.isFinite(n) ? n : 0;
+  }
+  const n = Number(s.replace(',', '.'));
+  return Number.isFinite(n) ? n : 0;
+}
+
+const fmtInt = n => Math.round(n || 0).toLocaleString('es-ES', { maximumFractionDigits: 0 });
+const fmtDec = n => (Number.isFinite(n) ? n : 0).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+function normalizarRecurso(nombre) {
+  const limpio = String(nombre || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!limpio) return '';
+  return ALIAS[limpio] || limpio;
+}
+
+function hoyISO() {
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+function horaActual() {
+  return new Date().toTimeString().slice(0, 8);
+}
+
+function etiquetaIsla(r) {
+  const nom = String(r.islaNombre || '').trim();
+  if (nom) return nom;
+  if (r.ciudad) return String(r.ciudad).trim();
+  return r.isla ? `Isla ${r.isla}` : 'Isla sin nombre';
+}
+
+function opcionesRecursoHtml(tipo, extrasRegistrados) {
+  const base = CATALOGO[tipo] || [];
+  const lista = [...base, ...extrasRegistrados.filter(r => !base.includes(r)), '__nuevo__'];
+  return lista.map(op =>
+    op === '__nuevo__'
+      ? '<option value="__nuevo__">+ Añadir otro recurso...</option>'
+      : `<option value="${op}">${op}</option>`
+  ).join('');
+}
+
+function renderBloquesRecursos(cantidadDeseada) {
+  const n = Math.max(1, Math.min(20, Math.round(parseNum(cantidadDeseada)) || 1));
+  const cont = $('contenedorRecursos');
+
+  // Preservar valores ya introducidos si se cambia la cantidad de recursos
+  const prev = [...cont.querySelectorAll('.recurso-box')].map(box => {
+    const idx = box.dataset.idx;
+    return {
+      tipo: $(`tipo-${idx}`)?.value || 'cultivo',
+      sel: $(`recSel-${idx}`)?.value || '',
+      extra: $(`recExtra-${idx}`)?.value || '',
+      cant: $(`cant-${idx}`)?.value || '',
+      valor: $(`valor-${idx}`)?.value || '',
+      extGasto: $(`extraGasto-${idx}`)?.value || '0',
+      obt: $(`obt-${idx}`)?.value || ''
+    };
+  });
+
+  const extrasPorTipo = { cultivo: [], animal: [] };
+  for (const r of state.registros) {
+    const rec = normalizarRecurso(r.recurso);
+    const t = r.tipo === 'animal' ? 'animal' : 'cultivo';
+    if (rec && !extrasPorTipo[t].includes(rec)) extrasPorTipo[t].push(rec);
+  }
+
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const p = prev[i] || { tipo: 'cultivo', sel: '', extra: '', cant: '', valor: '', extGasto: '0', obt: '' };
+    const esCultivo = p.tipo !== 'animal';
+    const ops = opcionesRecursoHtml(esCultivo ? 'cultivo' : 'animal', extrasPorTipo[esCultivo ? 'cultivo' : 'animal']);
+
+    html += `
+      <div class="recurso-box" data-idx="${i}">
+        <div class="recurso-head">
+          <span>Recurso ${i + 1} de ${n}</span>
+          <span class="mut" id="recCanon-${i}">Normalizado: —</span>
+        </div>
+        <div class="grid3">
+          <label>Tipo de recurso
+            <select id="tipo-${i}" data-ridx="${i}" class="r-tipo">
+              <option value="cultivo" ${esCultivo ? 'selected' : ''}>Cultivo (semillas)</option>
+              <option value="animal" ${!esCultivo ? 'selected' : ''}>Animal / Granja (comida)</option>
+            </select>
+          </label>
+          <label>Recurso
+            <select id="recSel-${i}" data-ridx="${i}" class="r-sel">${ops}</select>
+          </label>
+          <label id="wrapExtra-${i}" style="display:${p.sel === '__nuevo__' ? '' : 'none'}">Nombre nuevo recurso
+            <input type="text" id="recExtra-${i}" data-ridx="${i}" class="r-inp" value="${p.extra.replace(/"/g, '&quot;')}" placeholder="Ej. zanahoria, repollo...">
+          </label>
+        </div>
+
+        <div class="grid3" style="margin-top:10px">
+          <label id="lblCant-${i}">${esCultivo ? 'Semillas faltantes' : 'Comida comprada (uds.)'}
+            <input type="text" inputmode="numeric" id="cant-${i}" data-ridx="${i}" class="r-inp" value="${p.cant.replace(/"/g, '&quot;')}" placeholder="Ej. 30 o 162">
+          </label>
+          <label id="lblValor-${i}">${esCultivo ? 'Valor de cada semilla (Silver)' : 'Valor de comida c/u (Silver)'}
+            <input type="text" inputmode="numeric" id="valor-${i}" data-ridx="${i}" class="r-inp" value="${p.valor.replace(/"/g, '&quot;')}" placeholder="Ej. 11.560">
+          </label>
+          <label>Gastos asociados extra (Silver)
+            <input type="text" inputmode="numeric" id="extraGasto-${i}" data-ridx="${i}" class="r-inp" value="${p.extGasto.replace(/"/g, '&quot;')}">
+          </label>
+        </div>
+
+        <div class="grid2" style="margin-top:10px">
+          <label>Recursos obtenidos (cosechados)
+            <input type="text" inputmode="numeric" id="obt-${i}" data-ridx="${i}" class="r-inp" value="${p.obt.replace(/"/g, '&quot;')}" placeholder="Ej. 1.104">
+          </label>
+          <div class="mini-prev" style="align-self:end;padding-bottom:6px">
+            <span>Gasto recurso: <b id="prevRGasto-${i}">0</b> Silver</span>
+            <span>Coste ud.: <b id="prevRUnit-${i}">0</b> Silver</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  cont.innerHTML = html;
+
+  for (let i = 0; i < n; i++) {
+    const p = prev[i];
+    if (p && p.sel) {
+      const selEl = $(`recSel-${i}`);
+      if ([...selEl.options].some(o => o.value === p.sel)) selEl.value = p.sel;
+    }
+  }
+
+  actualizarPreview();
+}
+
+function leerBloqueRecurso(i) {
+  const tipo = $(`tipo-${i}`).value;
+  const sel = $(`recSel-${i}`).value;
+  const rawRec = sel === '__nuevo__' ? $(`recExtra-${i}`).value : sel;
+  const recurso = normalizarRecurso(rawRec);
+  const cantidadFaltante = Math.max(0, parseNum($(`cant-${i}`).value));
+  const valorUnidad = Math.max(0, parseNum($(`valor-${i}`).value));
+  const gastoExtra = Math.max(0, parseNum($(`extraGasto-${i}`).value));
+  const obtenidos = Math.max(0, parseNum($(`obt-${i}`).value));
+  const gastoTotal = (cantidadFaltante * valorUnidad) + gastoExtra;
+  const costeUnitario = obtenidos > 0 ? gastoTotal / obtenidos : 0;
+
+  return {
+    tipo,
+    sel,
+    recurso,
+    cantidadFaltante,
+    valorUnidad,
+    gastoExtra,
+    gastoTotal,
+    obtenidos,
+    costeUnitario
+  };
+}
+
+function actualizarPreview() {
+  const boxes = $('contenedorRecursos').querySelectorAll('.recurso-box');
+  let gastoGlobalIsla = 0;
+  let obtGlobalIsla = 0;
+  const items = [];
+
+  boxes.forEach((box, i) => {
+    const d = leerBloqueRecurso(i);
+    gastoGlobalIsla += d.gastoTotal;
+    obtGlobalIsla += d.obtenidos;
+    $(`prevRGasto-${i}`).textContent = fmtInt(d.gastoTotal);
+    $(`prevRUnit-${i}`).textContent = fmtDec(d.costeUnitario);
+    $(`recCanon-${i}`).textContent = d.recurso ? `Normalizado: ${d.recurso}` : 'Normalizado: —';
+    items.push({ idx: i + 1, nombre: d.recurso || `Recurso ${i + 1}`, obt: d.obtenidos, cu: d.costeUnitario });
+  });
+
+  const unitGlobal = obtGlobalIsla > 0 ? gastoGlobalIsla / obtGlobalIsla : 0;
+  $('prevGasto').textContent = fmtInt(gastoGlobalIsla);
+  $('prevObt').textContent = fmtInt(obtGlobalIsla);
+  $('prevUnit').textContent = fmtDec(unitGlobal);
+
+  const desglose = $('prevDesglose');
+  if (items.length > 1) {
+    desglose.style.display = 'block';
+    desglose.replaceChildren(...items.map(it => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.style.padding = '5px 0';
+      row.style.fontSize = '13px';
+
+      const nombre = document.createElement('span');
+      const nombreBold = document.createElement('b');
+      nombreBold.textContent = it.nombre;
+      nombre.append(nombreBold);
+
+      const detalle = document.createElement('span');
+      detalle.append('Cosechadas: ');
+      const obtBold = document.createElement('b');
+      obtBold.textContent = fmtInt(it.obt);
+      detalle.append(obtBold, ' · Coste medio: ');
+      const costeBold = document.createElement('b');
+      costeBold.textContent = fmtDec(it.cu);
+      detalle.append(costeBold, ' Silver / ud.');
+
+      row.append(nombre, detalle);
+      return row;
+    }));
+  } else {
+    desglose.style.display = 'none';
+    desglose.replaceChildren();
+  }
+}
+
+function renderTodo() {
+  const nombresIslas = [...new Set(state.registros.map(r => etiquetaIsla(r)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  $('listaIslas').innerHTML = nombresIslas.map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+
+  const ciudades = [...new Set(state.registros.map(r => (r.ciudad || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  $('listaCiudades').innerHTML = ciudades.map(c => `<option value="${c.replace(/"/g, '&quot;')}"></option>`).join('');
+
+  const selIsla = $('fIsla').value;
+  $('fIsla').innerHTML = '<option value="">Todas las islas</option>' + nombresIslas.map(i => `<option value="${i.replace(/"/g, '&quot;')}">${i}</option>`).join('');
+  if (nombresIslas.includes(selIsla)) $('fIsla').value = selIsla;
+
+  const recs = [...new Set(state.registros.map(r => normalizarRecurso(r.recurso)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  const selRec = $('fRecurso').value;
+  $('fRecurso').innerHTML = '<option value="">Todos los recursos</option>' + recs.map(x => `<option value="${x}">${x}</option>`).join('');
+  if (recs.includes(selRec)) $('fRecurso').value = selRec;
+
+  renderResumen();
+  renderCiclos();
+  renderHistorial();
+}
+
+function renderResumen() {
+  if (!state.registros.length) {
+    $('resGeneral').innerHTML = '<p class="mut">Aún no hay cosechas registradas en Mis Islas.</p>';
+    return;
+  }
+
+  let gastoTotal = 0;
+  let obtTotal = 0;
+  const porRecurso = {};
+
+  for (const r of state.registros) {
+    const rec = normalizarRecurso(r.recurso) || 'sin nombre';
+    const gasto = Number(r.gastoTotal) || 0;
+    const obt = Number(r.obtenidos) || 0;
+    gastoTotal += gasto;
+    obtTotal += obt;
+
+    if (!porRecurso[rec]) {
+      porRecurso[rec] = { recurso: rec, gasto: 0, obt: 0, ciclos: 0 };
+    }
+    porRecurso[rec].gasto += gasto;
+    porRecurso[rec].obt += obt;
+    porRecurso[rec].ciclos += 1;
+  }
+
+  const unitGlobal = obtTotal > 0 ? gastoTotal / obtTotal : 0;
+
+  let html = `
+    <div class="row"><span>Gasto total acumulado</span><b>${fmtInt(gastoTotal)} Silver</b></div>
+    <div class="row"><span>Unidades totales cosechadas</span><b>${fmtInt(obtTotal)}</b></div>
+    <div class="row"><span>Coste unitario medio global</span><b>${fmtDec(unitGlobal)} Silver / ud.</b></div>
+    <div class="row"><span>Total de registros / cosechas</span><b>${fmtInt(state.registros.length)}</b></div>
+  `;
+
+  html += `<h2 style="margin-top:16px">Coste unitario y totales por recurso</h2>`;
+  html += `<table><thead><tr>
+    <th>Recurso</th>
+    <th class="num">Registros</th>
+    <th class="num">Cosechado</th>
+    <th class="num">Gasto total</th>
+    <th class="num">Coste unitario medio</th>
+  </tr></thead><tbody>`;
+
+  for (const item of Object.values(porRecurso).sort((a, b) => a.recurso.localeCompare(b.recurso, 'es'))) {
+    const cu = item.obt > 0 ? item.gasto / item.obt : 0;
+    html += `<tr>
+      <td>${item.recurso}</td>
+      <td class="num">${fmtInt(item.ciclos)}</td>
+      <td class="num">${fmtInt(item.obt)}</td>
+      <td class="num">${fmtInt(item.gasto)}</td>
+      <td class="num"><b>${fmtDec(cu)}</b> Silver</td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  $('resGeneral').innerHTML = html;
+}
+
+function renderCiclos() {
+  if (!state.registros.length) {
+    $('resCiclos').innerHTML = '<p class="mut">Sin datos para comparar ciclos.</p>';
+    return;
+  }
+
+  const fechasOrdenadas = state.registros.map(r => r.fecha).filter(Boolean).sort();
+  const inicioMs = Date.parse(fechasOrdenadas[0] + 'T00:00:00Z');
+  const diaMs = 86400000;
+
+  const ciclos = {};
+  for (const r of state.registros) {
+    const fMs = Date.parse((r.fecha || fechasOrdenadas[0]) + 'T00:00:00Z');
+    const diaNum = Math.max(1, Math.floor((fMs - inicioMs) / diaMs) + 1);
+    const cicloNum = Math.floor((diaNum - 1) / 3) + 1;
+    if (!ciclos[cicloNum]) {
+      const dStart = (cicloNum - 1) * 3 + 1;
+      ciclos[cicloNum] = { ciclo: cicloNum, rango: `Días ${dStart}–${dStart + 2}`, gasto: 0, obt: 0, regs: 0 };
+    }
+    ciclos[cicloNum].gasto += Number(r.gastoTotal) || 0;
+    ciclos[cicloNum].obt += Number(r.obtenidos) || 0;
+    ciclos[cicloNum].regs += 1;
+  }
+
+  const lista = Object.values(ciclos).sort((a, b) => a.ciclo - b.ciclo);
+  let html = `<table><thead><tr>
+    <th>Ciclo</th>
+    <th>Bloque</th>
+    <th class="num">Registros</th>
+    <th class="num">Gasto (Silver)</th>
+    <th class="num">Cosechado</th>
+    <th class="num">Silver / ud.</th>
+  </tr></thead><tbody>`;
+
+  for (let i = 0; i < lista.length; i++) {
+    const c = lista[i];
+    const cu = c.obt > 0 ? c.gasto / c.obt : 0;
+    const prev = i > 0 ? lista[i - 1] : null;
+    const diffGasto = prev ? c.gasto - prev.gasto : null;
+    const diffText = diffGasto === null ? '' : ` <span class="${diffGasto <= 0 ? 'good' : 'bad'}">(${diffGasto >= 0 ? '+' : ''}${fmtInt(diffGasto)})</span>`;
+
+    html += `<tr>
+      <td>Ciclo ${c.ciclo}</td>
+      <td>${c.rango}</td>
+      <td class="num">${fmtInt(c.regs)}</td>
+      <td class="num">${fmtInt(c.gasto)}${diffText}</td>
+      <td class="num">${fmtInt(c.obt)}</td>
+      <td class="num">${fmtDec(cu)}</td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  $('resCiclos').innerHTML = html;
+}
+
+function renderHistorial() {
+  const fIsla = $('fIsla').value;
+  const fRec = $('fRecurso').value;
+  const fTxt = ($('fTexto').value || '').trim().toLowerCase();
+
+  const filtrados = state.registros.filter(r => {
+    const nomIsla = etiquetaIsla(r);
+    const rec = normalizarRecurso(r.recurso);
+    if (fIsla && nomIsla !== fIsla) return false;
+    if (fRec && rec !== fRec) return false;
+    if (fTxt) {
+      const hay = `${nomIsla} ${r.ciudad || ''} ${rec}`.toLowerCase();
+      if (!hay.includes(fTxt)) return false;
+    }
+    return true;
+  });
+
+  if (!filtrados.length) {
+    $('tablaHist').innerHTML = '<p class="mut">No hay registros que coincidan con el filtro.</p>';
+    return;
+  }
+
+  const ordenados = [...filtrados].sort((a, b) => {
+    const ka = `${a.fecha || ''} ${a.hora || ''}`;
+    const kb = `${b.fecha || ''} ${b.hora || ''}`;
+    return kb.localeCompare(ka);
+  });
+
+  let html = `<table><thead><tr>
+    <th>Fecha</th>
+    <th>Isla</th>
+    <th>Ciudad / Nota</th>
+    <th>Recurso</th>
+    <th class="num">Sem./Com.</th>
+    <th class="num">Valor ud.</th>
+    <th class="num">Extra</th>
+    <th class="num">Gasto</th>
+    <th class="num">Obtenido</th>
+    <th class="num">Coste ud.</th>
+    <th>Acción</th>
+  </tr></thead><tbody>`;
+
+  for (const r of ordenados) {
+    const nomIsla = etiquetaIsla(r);
+    const rec = normalizarRecurso(r.recurso);
+    const cu = r.obtenidos > 0 ? (r.gastoTotal / r.obtenidos) : 0;
+    html += `<tr>
+      <td>${r.fecha || '—'}</td>
+      <td>${nomIsla}</td>
+      <td>${r.ciudad || '—'}</td>
+      <td>${rec}</td>
+      <td class="num">${fmtInt(r.cantidadFaltante)}</td>
+      <td class="num">${fmtInt(r.valorUnidad)}</td>
+      <td class="num">${fmtInt(r.gastoExtra || 0)}</td>
+      <td class="num">${fmtInt(r.gastoTotal)}</td>
+      <td class="num">${fmtInt(r.obtenidos)}</td>
+      <td class="num"><b>${fmtDec(cu)}</b></td>
+      <td><button type="button" class="del" data-id="${r.id}">Borrar</button></td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  $('tablaHist').innerHTML = html;
+}
+
+$('formIsla').addEventListener('submit', e => {
+  e.preventDefault();
+  const islaNombre = ($('islaNombre').value || '').trim();
+  if (!islaNombre) {
+    $('msg').style.color = 'var(--bad)';
+    $('msg').textContent = 'Escribe el nombre de la isla antes de guardar.';
+    return;
+  }
+
+  const boxes = $('contenedorRecursos').querySelectorAll('.recurso-box');
+  const recursosLeidos = [];
+  for (let i = 0; i < boxes.length; i++) {
+    const d = leerBloqueRecurso(i);
+    if (!d.recurso) {
+      $('msg').style.color = 'var(--bad)';
+      $('msg').textContent = `Falta indicar o seleccionar el recurso en el bloque ${i + 1}.`;
+      return;
+    }
+    recursosLeidos.push(d);
+  }
+
+  const fecha = $('fecha').value || hoyISO();
+  const hora = $('hora').value || horaActual();
+  const ciudad = ($('ciudad').value || '').trim();
+
+  let gastoSum = 0;
+  for (const d of recursosLeidos) {
+    state.registros.push({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      fecha,
+      hora,
+      islaNombre,
+      ciudad,
+      tipo: d.tipo,
+      recurso: d.recurso,
+      cantidadFaltante: d.cantidadFaltante,
+      valorUnidad: d.valorUnidad,
+      gastoExtra: d.gastoExtra,
+      gastoTotal: d.gastoTotal,
+      obtenidos: d.obtenidos
+    });
+    gastoSum += d.gastoTotal;
+  }
+
+  save();
+  renderBloquesRecursos($('cantRecursos').value);
+  renderTodo();
+
+  $('msg').style.color = 'var(--good)';
+  $('msg').textContent = `Guardada isla "${islaNombre}" con ${recursosLeidos.length} recurso(s) (${fmtInt(gastoSum)} Silver).`;
+});
+
+$('btnLimpiar').addEventListener('click', () => {
+  $('islaNombre').value = '';
+  $('ciudad').value = '';
+  $('msg').textContent = '';
+  renderBloquesRecursos($('cantRecursos').value);
+});
+
+$('cantRecursos').addEventListener('input', () => {
+  const n = Math.max(1, Math.min(20, Math.round(parseNum($('cantRecursos').value)) || 1));
+  renderBloquesRecursos(n);
+});
+
+$('contenedorRecursos').addEventListener('change', e => {
+  const t = e.target;
+  const idx = t.dataset.ridx;
+  if (idx === undefined) return;
+
+  if (t.classList.contains('r-tipo')) {
+    const esCultivo = t.value === 'cultivo';
+    $(`lblCant-${idx}`).firstChild.textContent = esCultivo ? 'Semillas faltantes' : 'Comida comprada (uds.)';
+    $(`lblValor-${idx}`).firstChild.textContent = esCultivo ? 'Valor de cada semilla (Silver)' : 'Valor de comida c/u (Silver)';
+
+    const extras = [...new Set(
+      state.registros
+        .filter(r => (r.tipo === 'animal' ? 'animal' : 'cultivo') === t.value)
+        .map(r => normalizarRecurso(r.recurso))
+        .filter(Boolean)
+    )];
+    $(`recSel-${idx}`).innerHTML = opcionesRecursoHtml(t.value, extras);
+    $(`wrapExtra-${idx}`).style.display = $(`recSel-${idx}`).value === '__nuevo__' ? '' : 'none';
+  }
+
+  if (t.classList.contains('r-sel')) {
+    $(`wrapExtra-${idx}`).style.display = t.value === '__nuevo__' ? '' : 'none';
+  }
+
+  actualizarPreview();
+});
+
+$('contenedorRecursos').addEventListener('input', e => {
+  if (e.target.dataset.ridx !== undefined) actualizarPreview();
+});
+
+['fIsla', 'fRecurso', 'fTexto'].forEach(id => {
+  $(id).addEventListener('input', renderHistorial);
+  $(id).addEventListener('change', renderHistorial);
+});
+
+$('tablaHist').addEventListener('click', e => {
+  const btn = e.target.closest('button.del');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  state.registros = state.registros.filter(r => r.id !== id);
+  save();
+  renderTodo();
+  $('msg').style.color = 'var(--mut)';
+  $('msg').textContent = 'Registro eliminado.';
+});
+
+let confirmarVaciar = false;
+let timerVaciar = null;
+
+$('btnVaciarHist').addEventListener('click', () => {
+  if (!state.registros.length) {
+    $('msg').style.color = 'var(--mut)';
+    $('msg').textContent = 'El historial ya está vacío.';
+    return;
+  }
+
+  if (!confirmarVaciar) {
+    confirmarVaciar = true;
+    $('btnVaciarHist').textContent = 'Confirmar vaciar todo';
+    $('msg').style.color = 'var(--bad)';
+    $('msg').textContent = 'Pulsa "Confirmar vaciar todo" otra vez para borrar todos los registros.';
+    clearTimeout(timerVaciar);
+    timerVaciar = setTimeout(() => {
+      confirmarVaciar = false;
+      $('btnVaciarHist').textContent = 'Vaciar historial';
+    }, 4500);
+    return;
+  }
+
+  clearTimeout(timerVaciar);
+  confirmarVaciar = false;
+  $('btnVaciarHist').textContent = 'Vaciar historial';
+  state.registros = [];
+  save();
+  renderTodo();
+  $('msg').style.color = 'var(--good)';
+  $('msg').textContent = 'Historial vaciado por completo.';
+});
+
+function descargarArchivo(nombre, contenido, mime) {
+  const blob = new Blob([contenido], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+$('btnExportJson').addEventListener('click', () => {
+  descargarArchivo('albion-islas-backup.json', JSON.stringify(state, null, 2), 'application/json');
+});
+
+$('btnExportCsv').addEventListener('click', () => {
+  const cab = ['Fecha', 'Hora', 'Isla', 'Ciudad', 'Tipo', 'Recurso', 'Semillas_o_Comida', 'Valor_Unidad', 'Gasto_Extra', 'Gasto_Total', 'Obtenidos', 'Coste_Unitario'];
+  const filas = [cab.join(';')];
+  for (const r of state.registros) {
+    const cu = r.obtenidos > 0 ? (r.gastoTotal / r.obtenidos).toFixed(2).replace('.', ',') : '0';
+    filas.push([
+      r.fecha, r.hora, `"${etiquetaIsla(r).replace(/"/g, '""')}"`, `"${(r.ciudad || '').replace(/"/g, '""')}"`, r.tipo,
+      `"${normalizarRecurso(r.recurso)}"`, r.cantidadFaltante, r.valorUnidad,
+      r.gastoExtra || 0, r.gastoTotal, r.obtenidos, cu
+    ].join(';'));
+  }
+  descargarArchivo('registro_islas_web.csv', filas.join('\n'), 'text/csv;charset=utf-8');
+});
+
+$('btnImportTrigger').addEventListener('click', () => $('fileImport').click());
+
+$('fileImport').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const texto = await file.text();
+  let importados = 0;
+
+  if (file.name.toLowerCase().endsWith('.json')) {
+    try {
+      const parsed = JSON.parse(texto);
+      const lista = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.registros) ? parsed.registros : []);
+      for (const item of lista) {
+        if (!item || !item.recurso) continue;
+        const cant = parseNum(item.cantidadFaltante);
+        const val = parseNum(item.valorUnidad);
+        const ext = parseNum(item.gastoExtra);
+        const obt = parseNum(item.obtenidos);
+        const gasto = item.gastoTotal !== undefined ? parseNum(item.gastoTotal) : (cant * val) + ext;
+        const nomIsla = String(item.islaNombre || (item.isla ? `Isla ${item.isla}` : item.ciudad || 'Isla')).trim();
+        state.registros.push({
+          id: item.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          fecha: item.fecha || hoyISO(),
+          hora: item.hora || '00:00:00',
+          islaNombre: nomIsla,
+          ciudad: String(item.ciudad || '').trim(),
+          tipo: item.tipo === 'animal' ? 'animal' : 'cultivo',
+          recurso: normalizarRecurso(item.recurso),
+          cantidadFaltante: cant,
+          valorUnidad: val,
+          gastoExtra: ext,
+          gastoTotal: gasto,
+          obtenidos: obt
+        });
+        importados++;
+      }
+    } catch (err) {}
+  } else {
+    const lineas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lineas.length > 1) {
+      const sep = lineas[0].includes(';') ? ';' : ',';
+      const cols = lineas[0].split(sep).map(c => c.trim().toLowerCase().replace(/^"|"$/g, ''));
+      const idx = name => cols.findIndex(c => c.includes(name));
+      const iFecha = idx('fecha'), iHora = idx('hora'), iIsla = idx('isla'), iCiudad = idx('ciudad');
+      const iRec = idx('recurso'), iCant = idx('semillas'), iVal = idx('valor'), iGasto = idx('gasto'), iObt = idx('obtenid');
+
+      for (let i = 1; i < lineas.length; i++) {
+        const parts = lineas[i].split(sep).map(p => p.trim().replace(/^"|"$/g, ''));
+        const rec = normalizarRecurso(iRec >= 0 ? parts[iRec] : '');
+        if (!rec) continue;
+        const cant = parseNum(iCant >= 0 ? parts[iCant] : 0);
+        const val = parseNum(iVal >= 0 ? parts[iVal] : 0);
+        const obt = parseNum(iObt >= 0 ? parts[iObt] : 0);
+        const gasto = iGasto >= 0 && parts[iGasto] !== '' ? parseNum(parts[iGasto]) : cant * val;
+        const tipo = ['huevo de ganso', 'leche de vaca'].includes(rec) ? 'animal' : 'cultivo';
+        const rawIsla = iIsla >= 0 ? parts[iIsla] : '';
+        const rawCiudad = iCiudad >= 0 ? parts[iCiudad] : '';
+        const nomIsla = rawIsla ? (/^\d+$/.test(rawIsla) ? (rawCiudad || `Isla ${rawIsla}`) : rawIsla) : (rawCiudad || 'Isla');
+
+        state.registros.push({
+          id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+          fecha: (iFecha >= 0 && parts[iFecha]) ? parts[iFecha].slice(0, 10) : hoyISO(),
+          hora: (iHora >= 0 && parts[iHora]) ? parts[iHora] : '00:00:00',
+          islaNombre: nomIsla,
+          ciudad: rawCiudad,
+          tipo,
+          recurso: rec,
+          cantidadFaltante: cant,
+          valorUnidad: val,
+          gastoExtra: 0,
+          gastoTotal: gasto,
+          obtenidos: obt
+        });
+        importados++;
+      }
+    }
+  }
+
+  save();
+  renderBloquesRecursos($('cantRecursos').value);
+  renderTodo();
+  $('msg').style.color = 'var(--good)';
+  $('msg').textContent = importados ? `Se importaron ${importados} registros.` : 'No se encontraron registros válidos para importar.';
+  e.target.value = '';
+});
+
+// Inicialización
+$('fecha').value = hoyISO();
+$('hora').value = horaActual();
+renderBloquesRecursos($('cantRecursos').value);
+renderTodo();
+</script>
+</body>
+</html>
