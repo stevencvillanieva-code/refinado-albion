@@ -1,0 +1,49 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Precios</title>
+<style>
+:root{color-scheme:dark}body{margin:0 auto;padding:14px;max-width:600px;background:#1a1915;color:#eee7d7;font:15px system-ui}
+h1,h2{font-family:Georgia,serif;color:#e1c47f}h1{font-size:22px;margin:0 0 10px}h2{font-size:18px}
+input,select,button{box-sizing:border-box;width:100%;font-size:16px;padding:10px;margin-bottom:8px;background:#24231e;color:#eee7d7;border:1px solid #665638;border-radius:6px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{display:flex;align-items:center;gap:10px;text-align:left}img{width:48px;height:48px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 3px;text-align:right;border-bottom:1px solid #3d372a}th:first-child,td:first-child{text-align:left}
+small{color:#a9a08e}.best{color:#7ddc9a;font-weight:700}
+</style></head><body>
+<h1>Precios de mercado</h1>
+<div class="g"><select id="srv"><option value="west">Américas</option><option value="europe">Europa</option><option value="east">Asia</option></select>
+<select id="q"><option value="1">Normal</option><option value="2">Bueno</option><option value="3">Notable</option><option value="4">Sobresaliente</option><option value="5">Obra maestra</option></select></div>
+<input id="s" type="search" placeholder="Buscar: bolsa 4.1, mineral t5…">
+<small id="st">Toca el buscador. La primera vez descarga la lista de objetos y puede tardar (mejor con wifi).</small>
+<div id="list"></div><div id="res"></div>
+<script>
+const $=i=>document.getElementById(i),LIST='https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/formatted/items.json';
+const CITIES=['Thetford','Fort Sterling','Lymhurst','Bridgewatch','Martlock','Caerleon','Brecilien','Black Market'];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const tag=id=>{const t=id.match(/^T(\d)/),e=id.match(/@(\d)/);return t?t[1]+'.'+(e?e[1]:0):''};
+const icon=id=>`<img loading="lazy" src="https://render.albiononline.com/v1/item/${id}.png?size=96" alt="">`;
+let items=null,busy=false,cur=null;
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('precios',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=no});
+const idb=async(val)=>{const d=await db();return new Promise((ok,no)=>{const s=d.transaction('k',val?'readwrite':'readonly').objectStore('k'),r=val?s.put(val,'items'):s.get('items');r.onsuccess=()=>ok(r.result);r.onerror=no})};
+async function cargar(){if(items||busy)return;busy=true;
+ try{let l;try{l=await idb()}catch(e){}
+  if(!l){$('st').textContent='Descargando lista de objetos…';const r=await fetch(LIST);if(!r.ok)throw 0;
+   l=(await r.json()).map(x=>[x.UniqueName,x.LocalizedNames&&(x.LocalizedNames['ES-ES']||x.LocalizedNames['EN-US'])]).filter(x=>x[1]);try{await idb(l)}catch(e){}}
+  items=l.map(([id,n])=>({id,n,k:norm(n+' '+id+' '+tag(id)+' t'+tag(id))}));$('st').textContent=items.length+' objetos listos';buscar()}
+ catch(e){$('st').textContent='No se pudo descargar la lista. Revisa tu conexión y toca el buscador otra vez.'}busy=false}
+function buscar(){if(!items)return;const w=norm($('s').value).split(/\s+/).filter(Boolean),box=$('list');box.innerHTML='';if(!w.length)return;
+ const f=items.filter(i=>w.every(p=>i.k.includes(p)));
+ f.slice(0,30).forEach(i=>{const b=document.createElement('button');b.innerHTML=icon(i.id)+`<span>${esc(i.n)}<br><small>${tag(i.id)}</small></span>`;
+  b.onclick=()=>{cur=i;box.innerHTML='';precios()};box.append(b)});
+ $('st').textContent=f.length>30?`${f.length} resultados, muestro 30. Añade tier o encantamiento.`:f.length+' resultados'}
+function edad(d){if(!d||d.startsWith('0001'))return'';const h=(Date.now()-Date.parse(d+'Z'))/36e5;return h<1?'<1 h':h<48?Math.round(h)+' h':Math.round(h/24)+' d'}
+async function precios(){if(!cur)return;const i=cur,q=$('q').value,out=$('res');out.innerHTML='<p>Consultando…</p>';
+ try{const r=await fetch(`https://${$('srv').value}.albion-online-data.com/api/v2/stats/prices/${i.id}?locations=${CITIES.join(',')}&qualities=${q}`);if(!r.ok)throw 0;const d=await r.json();if(i!==cur)return;
+  const row=c=>d.find(x=>x.city===c)||{},v=(c,f)=>row(c)[f]||0,all=f=>CITIES.map(c=>v(c,f)).filter(Boolean);
+  const min=Math.min(...CITIES.filter(c=>c!=='Black Market').map(c=>v(c,'sell_price_min')).filter(Boolean)),max=Math.max(...all('buy_price_max')),maxS=Math.max(...all('sell_price_min'));
+  const cel=(c,f,b)=>`<td class="${v(c,f)&&v(c,f)===b?'best':''}">${v(c,f)?v(c,f).toLocaleString('es'):'—'}<br><small>${edad(row(c)[f+'_date'])}</small></td>`;
+  out.innerHTML=`<h2>${icon(i.id)} ${esc(i.n)} ${tag(i.id)}</h2><table><tr><th>Ciudad</th><th>Orden de venta<br><small>más barata</small></th><th>Orden de compra<br><small>más alta</small></th></tr>${CITIES.map(c=>`<tr><td>${c==='Black Market'?'Mercado negro':c}</td>${cel(c,'sell_price_min',c==='Black Market'?-1:min)}${cel(c,'buy_price_max',max)}</tr>`).join('')}</table>
+  <p><small>Verde: dónde comprar más barato y dónde vender al instante más caro. Precio de venta más alto listado: ${maxS>0?maxS.toLocaleString('es'):'—'}. Los datos los suben jugadores; mira su antigüedad.</small></p>`}
+ catch(e){out.innerHTML='<p>No se pudo consultar la API.</p>'}}
+$('s').onfocus=cargar;$('s').oninput=()=>{cargar();buscar()};$('q').onchange=precios;
+$('srv').onchange=()=>{try{localStorage.setItem('precios-srv',$('srv').value)}catch(e){}precios()};
+try{$('srv').value=localStorage.getItem('precios-srv')||'west'}catch(e){}
+</script></body></html>
