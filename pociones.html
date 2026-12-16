@@ -1,0 +1,152 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de pociones</title>
+<meta name="claude:search" content="Calculadora móvil de crafteo de pociones de Albion Online. Se elige una poción, se anota el inventario y los precios, y muestra tandas posibles, faltantes, foco, coste de estación y ganancia.">
+<style>
+:root{--bg:#eef1ee;--card:#fff;--ink:#1c2a2a;--mut:#5b6b69;--line:#cfd9d5;--acc:#6b3fa0;--good:#17704a;--bad:#b3342f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121a1b;--card:#1b2627;--ink:#e8efec;--mut:#9fb0ad;--line:#334345;--acc:#c29cf0;--good:#63d29c;--bad:#ff8d85;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121a1b;--card:#1b2627;--ink:#e8efec;--mut:#9fb0ad;--line:#334345;--acc:#c29cf0;--good:#63d29c;--bad:#ff8d85;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1{font:700 1.6rem ui-rounded,-apple-system,sans-serif;margin:4px 0 14px}h2{font-size:1.05rem;margin:22px 0 8px}
+section{background:var(--card);border-radius:14px;padding:4px 14px}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}label:last-child{border:0}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}
+input[type=text]{width:105px;text-align:right}input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
+#pot{width:100%;font-weight:600;background:var(--card);border:2px solid var(--acc);padding:12px}
+.ing{display:grid;grid-template-columns:1fr 90px 90px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ing input{width:100%}
+small{color:var(--mut);display:block}
+.big{font:800 3rem ui-rounded,-apple-system,sans-serif;color:var(--acc)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.good{color:var(--good)}.bad{color:var(--bad)}
+button{font:inherit;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:10px 0}
+#pot{display:none}
+summary{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:8px 12px;font-weight:700;cursor:pointer}
+img{width:52px;height:52px;flex:none}
+.fam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fam button{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px}
+.fam button[aria-pressed=true]{border:2px solid var(--acc)}
+#todas button{display:flex;align-items:center;gap:8px}
+[hidden]{display:none!important}
+.modoq .ing{grid-template-columns:1fr 90px}.modoq .ing [data-m=inv],.modoq .ing small+small+small{display:none}
+.modoq .cab small:nth-child(2){display:none}
+</style></head><body><main>
+<h1>Pociones</h1>
+<select id="pot" hidden></select>
+<details id="picker"><summary id="actual"></summary><div id="rejilla"></div></details>
+<section style="margin-top:10px"><label>Encantamiento<select id="enc"><option value="0">.0 (normal)</option><option value="1">.1</option><option value="2">.2</option><option value="3">.3</option></select></label></section>
+<section style="margin-top:10px"><label>Calcular<select id="modo"><option value="inv">Con mi inventario</option><option value="q">Cuántas quiero hacer</option></select></label><label id="filaq">Pociones que quiero<input type="text" inputmode="numeric" id="quiero"></label></section>
+<h2 id="tit">Tu inventario</h2>
+<section><div class="ing cab"><small>Recurso (por tanda)</small><small>Tienes</small><small>Coste c/u</small></div><div id="ings"></div></section>
+<h2>Mis especializaciones</h2>
+<section><details><summary>Anota tus niveles (0 a 100)</summary><div id="specs"></div></details></section>
+<h2>Dónde y cómo</h2>
+<section>
+<label>Lugar<select id="lugar"><option value="bre">Brecilien</option><option value="ciu">Otra ciudad</option><option value="isla">Mi isla</option></select></label>
+<label>Bono diario<select id="bono"><option value="0">No hay</option><option value="0.1">Plata +10%</option><option value="0.2">Oro +20%</option></select></label>
+<label>Usar foco<input type="checkbox" id="foco"></label>
+<label>Foco por tanda (esta poción)<input type="text" inputmode="decimal" id="fpt"></label>
+<label>Precio puesto (100 nutrición)<input type="text" inputmode="decimal" id="puesto"></label>
+<label>Venta por poción<input type="text" inputmode="decimal" id="venta"></label>
+</section>
+<h2>Resultado</h2><section id="res" aria-live="polite"></section>
+<h2 id="tit2">Con tu inventario puedes hacer</h2><section id="todas"></section>
+</main>
+<script>
+const B={"1":{"nombre":"Poción de Curación (T6)","familia":"Curación","rinde":5,"item_value":864,"receta":{"dedalera elusiva":72,"huevo de ganso":18,"snapp de patata":18}},"2":{"nombre":"Poción de Veneno (T8)","familia":"Veneno","rinde":5,"item_value":1440,"receta":{"milenrama demoniaca":72,"gordolobo de fuego":36,"cardo dragon":36,"leche de vaca":18,"alcohol de calabaza":18}},"3":{"nombre":"Poción de Invisibilidad (T8)","familia":"Invisibilidad","rinde":5,"item_value":1440,"receta":{"milenrama demoniaca":72,"gordolobo de fuego":36,"cardo dragon":36,"leche de vaca":18,"alcohol de calabaza":18}},"4":{"nombre":"Poción de Gigantismo (T7)","familia":"Gigantismo","rinde":5,"item_value":1152,"receta":{"gordolobo de fuego":72,"dedalera elusiva":36,"huevo de ganso":18,"alcohol de maiz":18}},"5":{"nombre":"Poción de Resistencia (T7)","familia":"Resistencia","rinde":5,"item_value":1440,"receta":{"gordolobo de fuego":72,"dedalera elusiva":36,"bardana almenada":36,"alcohol de maiz":18,"leche de oveja":18}},"6":{"nombre":"Poción de Curación Menor (T2)","familia":"Curación","rinde":5,"item_value":320,"receta":{"agarico arcano":8}},"7":{"nombre":"Poción de Curación (T4)","familia":"Curación","rinde":5,"item_value":240,"receta":{"bardana almenada":24,"huevo de gallina":6}},"8":{"nombre":"Poción de Energía Menor (T2)","familia":"Energía","rinde":5,"item_value":320,"receta":{"agarico arcano":8}},"9":{"nombre":"Poción de Energía (T4)","familia":"Energía","rinde":5,"item_value":240,"receta":{"bardana almenada":24,"leche de cabra":6}},"10":{"nombre":"Poción de Energía Mayor (T6)","familia":"Energía","rinde":5,"item_value":864,"receta":{"dedalera elusiva":72,"leche de oveja":18,"snapp de patata":18}},"11":{"nombre":"Poción de Gigantismo Menor (T3)","familia":"Gigantismo","rinde":5,"item_value":64,"receta":{"consuelda hojabrillante":8}},"12":{"nombre":"Poción de Gigantismo (T5)","familia":"Gigantismo","rinde":5,"item_value":336,"receta":{"cardo dragon":24,"bardana almenada":12,"huevo de ganso":6}},"13":{"nombre":"Poción de Resistencia Menor (T3)","familia":"Resistencia","rinde":5,"item_value":64,"receta":{"consuelda hojabrillante":8}},"14":{"nombre":"Poción de Resistencia (T5)","familia":"Resistencia","rinde":5,"item_value":336,"receta":{"cardo dragon":24,"bardana almenada":12,"leche de cabra":6}},"15":{"nombre":"Poción Pegajosa Menor (T3)","familia":"Pegajosa","rinde":5,"item_value":64,"receta":{"consuelda hojabrillante":8}},"16":{"nombre":"Poción Pegajosa (T5)","familia":"Pegajosa","rinde":5,"item_value":336,"receta":{"cardo dragon":24,"bardana almenada":12,"huevo de ganso":6}},"17":{"nombre":"Poción Pegajosa Mayor (T7)","familia":"Pegajosa","rinde":5,"item_value":1440,"receta":{"gordolobo de fuego":72,"dedalera elusiva":36,"bardana almenada":36,"huevo de ganso":18,"alcohol de maiz":18}},"18":{"nombre":"Poción de Veneno Menor (T4)","familia":"Veneno","rinde":5,"item_value":96,"receta":{"bardana almenada":8,"consuelda hojabrillante":4}},"19":{"nombre":"Poción de Veneno (T6)","familia":"Veneno","rinde":5,"item_value":432,"receta":{"dedalera elusiva":24,"cardo dragon":12,"consuelda hojabrillante":12,"leche de oveja":6}},"20":{"nombre":"Poción Calmante Menor (T3)","familia":"Calmante","rinde":10,"item_value":64,"receta":{"consuelda hojabrillante":16,"garra rustica de sombra":1}},"21":{"nombre":"Poción Calmante (T5)","familia":"Calmante","rinde":10,"item_value":336,"receta":{"garra fina de sombra":1,"cardo dragon":48,"bardana almenada":24,"agarico arcano":12}},"22":{"nombre":"Poción Calmante Mayor (T7)","familia":"Calmante","rinde":10,"item_value":1440,"receta":{"garra excelente de sombra":1,"gordolobo de fuego":144,"dedalera elusiva":72,"consuelda hojabrillante":72,"agarico arcano":36,"alcohol de maiz":36}},"23":{"nombre":"Poción Purificante Menor (T3)","familia":"Purificante","rinde":10,"item_value":64,"receta":{"consuelda hojabrillante":16,"raiz rustica silviana":1}},"24":{"nombre":"Poción Purificante (T5)","familia":"Purificante","rinde":10,"item_value":336,"receta":{"raiz fina silviana":1,"cardo dragon":48,"consuelda hojabrillante":24,"mantequilla de cabra":12}},"25":{"nombre":"Poción Purificante Mayor (T7)","familia":"Purificante","rinde":10,"item_value":1440,"receta":{"raiz excelente silviana":1,"gordolobo de fuego":144,"bardana almenada":72,"consuelda hojabrillante":72}},"26":{"nombre":"Poción Ácida Menor (T3)","familia":"Ácida","rinde":10,"item_value":64,"receta":{"consuelda hojabrillante":16,"garra rustica de espiritu":1}},"27":{"nombre":"Poción Ácida (T5)","familia":"Ácida","rinde":10,"item_value":336,"receta":{"garra fina de espiritu":1,"cardo dragon":48,"bardana almenada":24,"leche de cabra":12}},"28":{"nombre":"Poción Ácida Mayor (T7)","familia":"Ácida","rinde":10,"item_value":1440,"receta":{"garra excelente de espiritu":1,"gordolobo de fuego":144,"dedalera elusiva":72,"snapp de patata":72,"leche de oveja":36,"alcohol de maiz":36}},"29":{"nombre":"Poción de Furia Menor (T4)","familia":"Furia","rinde":10,"item_value":96,"receta":{"colmillo rustico de lobo":1,"bardana almenada":16}},"30":{"nombre":"Poción de Furia (T6)","familia":"Furia","rinde":10,"item_value":336,"receta":{"colmillo fino de lobo":1,"dedalera elusiva":48,"agarico arcano":24,"snapp de patata":12}},"31":{"nombre":"Poción de Furia Mayor (T8)","familia":"Furia","rinde":10,"item_value":1440,"receta":{"colmillo excelente de lobo":1,"milenrama demoniaca":144,"consuelda hojabrillante":72,"snapp de patata":72,"alcohol de calabaza":36}},"32":{"nombre":"Poción Infernal Menor (T4)","familia":"Infernal","rinde":10,"item_value":64,"receta":{"cuerno rustico de diablillo":1,"leche de cabra":16}},"33":{"nombre":"Poción Infernal (T6)","familia":"Infernal","rinde":10,"item_value":336,"receta":{"cuerno fino de diablillo":1,"leche de oveja":48,"dedalera elusiva":24,"huevo de gallina":12}},"34":{"nombre":"Poción Infernal Mayor (T8)","familia":"Infernal","rinde":10,"item_value":1440,"receta":{"cuerno excelente de diablillo":1,"leche de vaca":144,"milenrama demoniaca":72,"gordolobo de fuego":72,"alcohol de calabaza":36}},"35":{"nombre":"Poción de Recolección Menor (T4)","familia":"Recolección","rinde":10,"item_value":64,"receta":{"diente rustico runico":1,"mantequilla de cabra":16}},"36":{"nombre":"Poción de Recolección (T6)","familia":"Recolección","rinde":10,"item_value":336,"receta":{"diente fino runico":1,"mantequilla de oveja":48,"dedalera elusiva":24,"cardo dragon":12}},"37":{"nombre":"Poción de Recolección Mayor (T8)","familia":"Recolección","rinde":10,"item_value":1440,"receta":{"diente excelente runico":1,"mantequilla de vaca":144,"milenrama demoniaca":72,"gordolobo de fuego":72,"dedalera elusiva":36,"alcohol de calabaza":36}},"38":{"nombre":"Tornado en Botella Menor (T4)","familia":"Tornado en Botella","rinde":10,"item_value":64,"receta":{"pluma rustica del alba":1,"bardana almenada":16}},"39":{"nombre":"Tornado en Botella (T6)","familia":"Tornado en Botella","rinde":10,"item_value":336,"receta":{"pluma fina del alba":1,"dedalera elusiva":48,"cardo dragon":24,"huevo de gallina":12}},"40":{"nombre":"Tornado en Botella Mayor (T8)","familia":"Tornado en Botella","rinde":10,"item_value":1440,"receta":{"pluma excelente del alba":1,"milenrama demoniaca":144,"gordolobo de fuego":72,"alcohol de maiz":72}}},$=id=>document.getElementById(id),K='pociones-v1';
+let S={inv:{},cost:{},venta:{},fpt:{},puesto:'',lugar:'bre',bono:'0',foco:false,pot:'1',enc:'0',spec:{},base:{},modo:'inv',quiero:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const num=t=>{const n=Number(String(t||'').replace(/[\s.]/g,'').replace(',','.'));return n>0?n:0};
+const fmt=n=>n.toLocaleString('es-ES',{maximumFractionDigits:2,useGrouping:'always'});
+const pyRound=x=>{const f=Math.floor(x),d=x-f;return Math.abs(d-.5)<1e-9?f+f%2:Math.round(x)};
+let R;const key=k=>+S.enc?k+'.'+S.enc:k;
+function nivel(){R={};const e=+S.enc;for(const k in B){const p=B[k];
+ const base=/Menor/.test(p.nombre)?5:(/Mayor|\(T8\)/.test(p.nombre)||['1','4','5'].includes(k))?45:15;
+ R[key(k)]=e?{...p,nombre:p.nombre+' .'+e,receta:{...p.receta,[['extracto arcano basico','extracto arcano refinado','extracto arcano puro'][e-1]]:base*p.rinde/5}}:p}}
+function rrr(f){let b=(S.lugar=='isla'?0:.18)+(S.lugar=='bre'?.15:0)+Number(S.bono)+(f?.59:0);return b/(1+b)*100}
+const sinRetorno=i=>/^(garra|raiz|colmillo|cuerno|diente|pluma) /.test(i);
+const dev=(i,q,r)=>sinRetorno(i)?0:pyRound(q*r/100);
+// eficiencia: 30 por maestría y por cada especialización, +250 la de la propia poción
+const nv=n=>Math.min(100,num(S.spec[n]));
+function efic(id){const f=B[id.split('.')[0]].familia;return 30*nv('Maestría')+30*Object.keys(COD).reduce((a,k)=>a+nv(k),0)+250*nv(f)}
+function costeFoco(id){const b=S.base[id];return b?Math.ceil(b*Math.pow(.5,efic(id)/1e4)-1e-6):0}
+function sim(p,id){
+ const d={},neto={};for(const i in p.receta){d[i]=num(S.inv[i]);neto[i]=0}
+ const fpt=costeFoco(id);let foco=30000,n=0,con=0;const rets=[];
+ while(n<100000&&Object.entries(p.receta).every(([i,q])=>d[i]>=q)){
+  const usa=S.foco&&fpt>0&&foco>=fpt;if(usa){foco-=fpt;con++}
+  const r=rrr(usa);
+  for(const [i,q] of Object.entries(p.receta)){const v=dev(i,q,r);d[i]+=v-q;neto[i]+=q-v}
+  n++}
+ const pots=n*p.rinde,nut=p.item_value*.1125*p.rinde*n;
+ const rec=Object.keys(neto).reduce((a,i)=>a+neto[i]*num(S.cost[i]),0);
+ const est=nut/100*num(S.puesto),total=rec+est,gan=pots*num(S.venta[id])-total;
+ return{n,con,sin:n-con,gasto:30000-foco,d,neto,pots,rec,est,total,gan}
+}
+// cuánto recurso hace falta para hacer T tandas
+function need(i,q,T,id){let bal=0,max=0,foco=30000;const fpt=costeFoco(id);
+ for(let k=0;k<T;k++){const u=S.foco&&fpt>0&&foco>=fpt;if(u)foco-=fpt;max=Math.max(max,q-bal);bal+=dev(i,q,rrr(u))-q}return max}
+function row(a,b,c=''){return `<div class="row"><span>${a}</span><b class="${c}">${b}</b></div>`}
+function porCantidad(id,p){
+ const T=Math.min(20000,Math.ceil(num(S.quiero)/p.rinde));
+ if(!T)return '<p>Escribe cuántas pociones quieres hacer.</p>';
+ const fpt=costeFoco(id);let foco=30000,con=0;const usos=[];
+ for(let k=0;k<T;k++){const u=S.foco&&fpt>0&&foco>=fpt;if(u){foco-=fpt;con++}usos.push(u)}
+ let compra=0,real=0,filas='',sobra='';
+ for(const [i,q] of Object.entries(p.receta)){const n=need(i,q,T,id),neto=usos.reduce((a,u)=>a+q-dev(i,q,rrr(u)),0),c=num(S.cost[i]);
+  compra+=n*c;real+=neto*c;filas+=row(i,fmt(n));sobra+=row(i,fmt(n-neto))}
+ const pots=T*p.rinde,est=p.item_value*.1125*pots/100*num(S.puesto),total=real+est,v=num(S.venta[id]);
+ let h=`<div class="big">${fmt(pots)}</div><small>pociones en ${T} tandas</small><h2>Materiales que necesitas</h2>`+filas;
+ if(S.foco)h+=fpt?row('Con foco / sin foco',`${con} / ${T-con}`)+row('Foco gastado',fmt(30000-foco)):'<p class="bad">Escribe el foco por tanda para calcular con foco.</p>';
+ h+=row('Compra de materiales',fmt(Math.round(compra)))+row('Coste del puesto',fmt(Math.round(est)))+row('Coste real por poción',fmt(total/pots));
+ if(v){const g=pots*v-total;h+=row('Ganancia neta',fmt(Math.round(g)),g<0?'bad':'good')}
+ return h+'<h2>Te va a sobrar</h2>'+sobra}
+function calc(){
+ const q=S.modo=='q';document.body.classList.toggle('modoq',q);$('filaq').hidden=!q;$('tit').textContent=q?'Precios de materiales':'Tu inventario';
+ $('todas').hidden=q;$('tit2').hidden=q;
+ if(q){const k=key(S.pot);$('res').innerHTML=porCantidad(k,R[k]);return}
+ const id=key(S.pot),p=R[id],s=sim(p,id),v=num(S.venta[id]);
+ let h=`<div class="big">${fmt(s.pots)}</div><small>pociones en ${s.n} tandas. Retorno ${fmt(rrr(S.foco))}%</small>`;
+ if(S.foco){h+=costeFoco(id)?row('Con foco / sin foco',`${s.con} / ${s.sin}`)+row('Foco gastado',fmt(s.gasto)):'<p class="bad">Escribe el foco por tanda para calcular con foco.</p>'}
+ if(s.n){h+=row('Coste de recursos',fmt(Math.round(s.rec)))+row('Coste del puesto',fmt(Math.round(s.est)))+row('Coste por poción',fmt(s.total/s.pots))}
+ if(s.n&&v)h+=row('Ganancia neta',fmt(Math.round(s.gan)),s.gan<0?'bad':'good')+row('Por poción',fmt(s.gan/s.pots))+(s.total?row('ROI',fmt(s.gan/s.total*100)+'%'):'');
+ // meta: lo que permite tu recurso más abundante
+ let T=0;for(const [i,q] of Object.entries(p.receta)){if(sinRetorno(i))continue;let t=0;while(t<5000&&need(i,q,t+1,id)<=num(S.inv[i]))t++;T=Math.max(T,t)}
+ T=Math.max(T,s.n+1);
+ h+=`<h2>Para llegar a ${T} tandas te falta</h2>`;
+ for(const [i,q] of Object.entries(p.receta)){const f=need(i,q,T,id)-num(S.inv[i]);h+=row(i,f>0?fmt(f):'nada')}
+ h+='<h2>Sobrante al terminar</h2>'+Object.keys(p.receta).map(i=>row(i,fmt(s.d[i]))).join('');
+ $('res').innerHTML=h;
+ const l=Object.keys(R).map(k=>[k,sim(R[k],k)]).filter(x=>x[1].n).sort((a,b)=>(num(S.venta[b[0]])?b[1].gan:-1e18)-(num(S.venta[a[0]])?a[1].gan:-1e18));
+ $('todas').innerHTML=l.length?l.map(([k,x])=>`<button data-k="${k}">${icono(k.split('.')[0])}<span>${R[k].nombre}<small>${fmt(x.pots)} pociones${num(S.venta[k])?', ganancia '+fmt(Math.round(x.gan)):', sin precio de venta'}</small></span></button>`).join(''):'<p>Anota tus recursos arriba y aquí verás qué pociones te alcanzan.</p>';
+}
+function inp(k,i,label){return `<input type="text" inputmode="decimal" data-m="${k}" data-i="${i}" aria-label="${label} ${i}" value="${String(S[k][i]||'').replace(/"/g,'')}">`}
+const COD={'Curación':'HEAL','Energía':'ENERGY','Gigantismo':'REVIVE','Resistencia':'STONESKIN','Pegajosa':'SLOWFIELD','Veneno':'COOLDOWN','Invisibilidad':'CLEANSE','Calmante':'MOB_RESET','Purificante':'CLEANSE2','Ácida':'ACID','Furia':'BERSERK','Infernal':'LAVA','Recolección':'GATHER','Tornado en Botella':'TORNADO'};
+const tier=k=>+B[k].nombre.match(/\(T(\d)/)[1];
+const icono=k=>`<img loading="lazy" alt="" onerror="this.style.visibility='hidden'" src="https://render.albiononline.com/v1/item/T${tier(k)}_POTION_${COD[B[k].familia]}${+S.enc?'@'+S.enc:''}.png?size=104">`;
+function rejilla(){
+ $('actual').innerHTML=icono(S.pot)+`<span>${B[S.pot].nombre}<small>Toca para cambiar</small></span>`;
+ $('rejilla').innerHTML=Object.keys(COD).map(f=>`<h2>${f}</h2><div class="fam">`+Object.keys(B).filter(k=>B[k].familia==f).sort((a,b)=>tier(a)-tier(b)).map(k=>`<button data-p="${k}" aria-pressed="${k==S.pot}">${icono(k)}T${tier(k)}</button>`).join('')+'</div>').join('')}
+$('rejilla').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.pot=b.dataset.p;save();$('picker').open=false;draw();scrollTo(0,0)}});
+function draw(){rejilla();
+ const id=key(S.pot);$('pot').value=S.pot;
+ $('ings').innerHTML=Object.entries(R[id].receta).map(([i,q])=>`<div class="ing"><span>${i}<small>${q}</small></span>${inp('inv',i,'Tienes')}${inp('cost',i,'Coste de')}</div>`).join('');
+ $('fpt').value=costeFoco(id)||'';$('venta').value=S.venta[id]||'';
+ for(const k of['lugar','bono','puesto','enc','modo','quiero'])$(k).value=S[k];$('foco').checked=S.foco;calc()}
+$('pot').innerHTML=Object.entries(B).map(([k,p])=>`<option value="${k}">${p.nombre}</option>`).join('');
+if(!B[S.pot])S.pot='1';
+nivel();
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id=='pot'){S.pot=t.value;save();return draw()}
+ if(t.dataset.s){S.spec[t.dataset.s]=t.value;$('fpt').value=costeFoco(key(S.pot))||''}
+ else if(t.id=='fpt'){const k=key(S.pot);S.base[k]=num(t.value)*Math.pow(2,efic(k)/1e4)}
+ else if(t.dataset.m)S[t.dataset.m][t.dataset.i]=t.value;
+ else if(t.id=='venta')S[t.id][key(S.pot)]=t.value;
+ else S[t.id]=t.type=='checkbox'?t.checked:t.value;
+ save();if(t.id=='enc'){nivel();draw()}else calc()});
+$('todas').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.pot=b.dataset.k.split('.')[0];save();draw();scrollTo(0,0)}});
+$('specs').innerHTML=['Maestría',...Object.keys(COD)].map(n=>`<label>${n=='Maestría'?'Maestría de alquimista':n}<input type="text" inputmode="numeric" data-s="${n}" value="${num(S.spec[n])||''}"></label>`).join('');
+draw();
+</script></body></html>
