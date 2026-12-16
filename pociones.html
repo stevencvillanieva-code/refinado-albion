@@ -13,6 +13,7 @@ section{background:linear-gradient(145deg,#302e26,#24231e);border:1px solid var(
 .craft-box{margin-top:12px;padding:12px;border:1px solid var(--acc);border-radius:6px;background:#1d1c17}.craft-box button{width:auto;text-align:center;padding:9px 14px;font-weight:700;color:#fff1cf;background:linear-gradient(#8b7040,#5c4728);border-color:var(--acc2)}.craft-msg{margin-top:8px;font:12px system-ui,sans-serif}
 @media(min-width:760px){main{padding-top:26px}#ings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.ing.cab{display:none}#res{max-width:850px}#todas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}}
 @media(max-width:460px){main{padding:16px 10px 32px}.ing{grid-template-columns:minmax(0,1fr) 78px 78px;gap:6px}.ing input{padding:8px 5px;font-size:12px}input[type=text]{width:110px}.big{font-size:2.3rem}}
+.ing{grid-template-columns:minmax(0,1fr) 92px 92px!important;gap:6px!important}.ing>*{min-width:0}.ing input{width:100%!important;min-width:0!important;box-sizing:border-box;padding-left:5px!important;padding-right:5px!important}
 </style></head><body><main>
 <h1>Pociones</h1>
 <select id="pot" hidden></select>
@@ -22,7 +23,7 @@ section{background:linear-gradient(145deg,#302e26,#24231e);border:1px solid var(
 <h2 id="tit">Tu inventario</h2>
 <section>
   <div class="sync-box">
-    <div class="sync-info" id="syncEstado">Enlace con <b>inventario-v1</b> listo.</div>
+    <div class="sync-info" id="syncEstado">Enlace con <b>tu inventario</b> listo.</div>
     <button type="button" id="btnCargarInv">Cargar stock y costes</button>
   </div>
   <div class="ing cab"><small>Recurso (por tanda)</small><small>Tienes</small><small>Coste c/u</small></div>
@@ -159,7 +160,7 @@ function actualizarEstadoSync(){
  const alm=leerAlmacenExterno();
  const recs=Object.keys(alm);
  if(!recs.length){
-  $('syncEstado').innerHTML='No hay existencias en <b>inventario-v1</b> todavía. Puedes anotar stock y costes manualmente.';
+  $('syncEstado').innerHTML='No hay existencias en <b>tu inventario</b> todavía. Puedes anotar stock y costes manualmente.';
   return;
  }
  const conCoste=recs.filter(r=>alm[r].tieneCoste).length;
@@ -184,8 +185,8 @@ function cargarDesdeInventario(){
  save();
  draw();
  $('syncEstado').innerHTML=cargados
-  ?`Actualizados <b>${cargados}</b> ingrediente(s) desde <b>inventario-v1</b> para esta receta.`
-  :'Ningún ingrediente de esta poción tenía registro en <b>inventario-v1</b>.';
+  ?`Actualizados <b>${cargados}</b> ingrediente(s) desde <b>tu inventario</b> para esta receta.`
+  :'Ningún ingrediente de esta poción tenía registro en <b>tu inventario</b>.';
 }
 
 let ultimoLoteCalculado=null;
