@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registro</title>
+<style>
+:root{color-scheme:dark}body{margin:0 auto;padding:14px;max-width:600px;background:#1a1915;color:#eee7d7;font:15px system-ui}
+h1,h2{font-family:Georgia,serif;color:#e1c47f}h1{font-size:22px;margin:0 0 10px}h2{font-size:17px}
+input,select,button{box-sizing:border-box;width:100%;font-size:16px;padding:9px;margin-top:6px;background:#24231e;color:#eee7d7;border:1px solid #665638;border-radius:6px}
+.c{background:#24231e;border:1px solid #5b503b;border-radius:8px;padding:10px;margin-bottom:8px}.f{display:flex;justify-content:space-between;gap:8px}
+small{color:#a9a08e}.ok{color:#7ddc9a}.mal{color:#ff8f7a}
+</style></head><body>
+<h1>Registro de ganancias</h1>
+<select id="per"><option value="0">Todo</option><option value="1">Hoy</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option></select>
+<div id="tot" class="c"></div><div id="lista"></div>
+<details class="c"><summary>Anotar a mano</summary>
+<select id="tipo"><option>Poción</option><option>Refinado</option></select><input id="nom" placeholder="Qué hiciste"><input id="cant" type="number" placeholder="Cantidad"><input id="cos" type="number" placeholder="Costo total"><input id="ven" type="number" placeholder="Venta total recibida"><button id="add">Añadir</button></details>
+<script>
+const $=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString('es'),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const leer=()=>{try{return JSON.parse(localStorage.getItem('registro-v1'))||[]}catch(e){return[]}};
+const guardar=l=>{try{localStorage.setItem('registro-v1',JSON.stringify(l))}catch(e){}pintar()};
+const gan=r=>`<b class="${r.venta-r.costo<0?'mal':'ok'}">${fmt(r.venta-r.costo)}</b>`;
+function pintar(){const d=+$('per').value,desde=d?new Date().setHours(0,0,0,0)-(d-1)*864e5:0,l=leer().filter(r=>r.id>=desde);
+ const suma=a=>({costo:a.reduce((s,r)=>s+r.costo,0),venta:a.reduce((s,r)=>s+r.venta,0)});
+ $('tot').innerHTML=['Poción','Refinado'].map(t=>`<div class="f"><span>${t}</span>${gan(suma(l.filter(r=>r.tipo===t)))}</div>`).join('')+`<div class="f"><strong>Ganancia total</strong>${gan(suma(l))}</div>`;
+ $('lista').innerHTML=l.sort((a,b)=>b.id-a.id).map(r=>`<div class="c"><div class="f"><span>${esc(r.nombre)} × ${fmt(r.cant)}</span>${gan(r)}</div><small>${esc(r.tipo)} · ${new Date(r.id).toLocaleDateString('es')} · costo ${fmt(r.costo)} · ${r.real?'venta real':'venta estimada'}</small><div class="f"><input type="number" data-v="${r.id}" value="${r.venta}" aria-label="Venta total"><button data-b="${r.id}">Borrar</button></div></div>`).join('')||'<p><small>Aún no hay registros en este periodo.</small></p>'}
+$('lista').onchange=e=>{const id=+e.target.dataset.v;if(id)guardar(leer().map(r=>r.id===id?{...r,venta:+e.target.value||0,real:true}:r))};
+$('lista').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.textContent==='Borrar'){b.textContent='¿Seguro?';return}guardar(leer().filter(r=>r.id!==+b.dataset.b))};
+$('add').onclick=()=>{if(!$('nom').value)return;guardar([...leer(),{id:Date.now(),tipo:$('tipo').value,nombre:$('nom').value,cant:+$('cant').value||0,costo:+$('cos').value||0,venta:+$('ven').value||0,real:true}]);['nom','cant','cos','ven'].forEach(i=>$(i).value='')};
+$('per').onchange=pintar;addEventListener('storage',pintar);pintar();
+</script></body></html>

@@ -18,11 +18,11 @@ input,select,textarea{font-size:16px!important}html{touch-action:manipulation;-w
 <label>Recurso<select id="res"></select></label>
 <label>Tier<select id="tier"></select></label>
 <label>Encantamiento<select id="ench"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-<label>Cantidad a producir (intentos)<input id="qty" type="number" value="500"></label>
+<label>¿Cuántos quiero hacer?<input id="qty" type="number" value="500"></label>
 <label>Refinas en<select id="city"></select></label>
 <label>Bono diario<select id="daily"><option value="0">Sin bono</option><option value="0.1">+10%</option><option value="0.2">+20%</option></select></label>
 <label>Foco disponible (máx. 30000)<input id="focus" type="number" value="10000"></label>
-<label>Puesto: plata por 100 nutrición<input id="fee" type="number" value="500"></label>
+<label>Precio del puesto (100 nutrición)<input id="fee" type="number" value="500"></label>
 <label>Cuenta<select id="tax"><option value="0.04">Premium (4%)</option><option value="0.08">Sin premium (8%)</option></select></label>
 <label>Forma de venta<select id="sell"><option value="order">Orden de venta</option><option value="now">Venta inmediata</option></select></label>
 </div>
@@ -259,6 +259,7 @@ function calc(){save();const infoInv=actualizarBannerInventario();const x=ids();
   const unit=RAW[x.t]*pr+(x.low?pl:0),mat=unit*(n-ret);
   const fee=n*(2**(x.t+x.e))*.1125*(+$('fee').value)/100;
   const tax=+$('tax').value+($('sell').value==='order'?.025:0),inc=n*ps*(1-tax),gain=inc-mat-fee;
+  window.reg={tipo:'Refinado',nombre:$('res').value+' T'+x.t+(x.e?'.'+x.e:''),cant:n,costo:Math.round(mat+fee),venta:Math.round(inc)};
   const card=(id,title,sub,cls='')=>`<div class="buy ${cls}"><img src="https://render.albiononline.com/v1/item/${id}.png?size=128" alt=""><span><b>${title}</b>${sub}</span></div>`;
   const nom=$('res').value,qr=n*RAW[x.t],sobra=q=>Math.floor(q*ret/n||0);
 
@@ -311,6 +312,7 @@ function calc(){save();const infoInv=actualizarBannerInventario();const x=ids();
   ${L('Comprar crudo en',br?br.c:'manual')}${x.low?L('Comprar anterior en',bl?bl.c:'manual'):''}${L('Vender en',bs?bs.c:'manual')}${bloqueDescuento}</div>`}
  const cols=[[x.raw,'Crudo','sell_price_min',br],[x.low,'Anterior','sell_price_min',bl],[x.out,'Venta',sf,bs]].filter(c=>c[0]);
  h+=`<h2>Precios por ciudad</h2><table><tr><th>Ciudad</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${CITIES.map(c=>`<tr><td>${c}</td>${cols.map(([id,,f,b])=>{const d=row(id,c);return`<td class="${b&&b.c===c?'best':''}">${d[f]?fmt(d[f]):'—'}<br><small>${age(d[f+'_date'])}</small></td>`}).join('')}</tr>`).join('')}</table>`;
+ if(pr&&ps&&(!x.low||pl))h='<button id="btnReg">Guardar en registro</button>'+h;
  $('out').innerHTML=h}
 
 $('btnCargarInv').onclick=cargarCostesDesdeInventario;
@@ -325,4 +327,8 @@ $('out').addEventListener('click',e=>{
 loadSpec();
 document.querySelectorAll('input,select').forEach(e=>e.onchange=()=>{if(e.id==='res'){loadSpec();$('city').value=RES[e.value][2]}if(['res','tier','ench','srv'].includes(e.id)){$('pr').value=$('pl').value=$('ps').value='';save();load()}else calc()});
 $('go').onclick=load;load();setInterval(load,300000);
-</script></body></html>
+</script><script>
+document.addEventListener('click',e=>{const b=e.target.closest('#btnReg');if(!b||!window.reg)return;
+ try{const l=JSON.parse(localStorage.getItem('registro-v1')||'[]');l.push({...window.reg,id:Date.now()});localStorage.setItem('registro-v1',JSON.stringify(l));b.textContent='Guardado ✓';b.disabled=true}catch(err){b.textContent='No se pudo guardar'}});
+</script>
+</body></html>

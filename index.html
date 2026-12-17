@@ -16,6 +16,7 @@ nav button{min-width:120px;max-width:240px;flex:1;border:1px solid #665638;borde
 nav button:hover{border-color:var(--gold);color:#f3dfb2}nav button.on{background:linear-gradient(#806637,#4a3920);border-color:#e0bf76;color:#fff0c8;box-shadow:inset 0 1px #fff3,0 0 12px #b58b3b33}
 @media(max-width:600px){.top{padding:10px 12px}.brand strong{font-size:16px}.crest{width:36px;height:36px}.status{display:none}.workspace{padding:8px 6px 0}nav{gap:6px;padding-left:8px;padding-right:8px}nav button{min-width:0;padding:12px 6px;font-size:11px}}
 @media(max-width:600px){nav{gap:4px}nav button{font-size:9px;letter-spacing:0;padding:11px 1px}}
+@media(max-width:600px){nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{font-size:11px;max-width:none;padding:9px 2px}}
 </style></head>
 <body>
 <header class="top"><div class="brand"><div class="crest">⚒</div><div><strong>Albion Calc</strong><small>Herramientas de artesanía</small></div></div><div class="status">Companion de fabricación</div></header>
@@ -24,6 +25,7 @@ nav button:hover{border-color:var(--gold);color:#f3dfb2}nav button.on{background
   <iframe class="frame" id="p" src="pociones.html" title="Calculadora de pociones" hidden></iframe>
   <iframe class="frame" id="i" src="islas.html" title="Mis Islas" hidden></iframe>
   <iframe class="frame" id="v" src="inventario.html" title="Inventario" hidden></iframe>
+  <iframe class="frame" id="g" src="registro.html" title="Registro" hidden></iframe>
   <iframe class="frame" id="x" src="precios.html" title="Precios" hidden></iframe>
 </div>
 <nav aria-label="Herramientas">
@@ -32,12 +34,13 @@ nav button:hover{border-color:var(--gold);color:#f3dfb2}nav button.on{background
   <button data-v="i">🏝 &nbsp; Islas</button>
   <button data-v="v">📦 &nbsp; Inventario</button>
   <button data-v="x">💰 &nbsp; Precios</button>
+  <button data-v="g">📒 &nbsp; Registro</button>
 </nav>
 <script>
-const TABS=['r','p','i','v','x'];
+const TABS=['r','p','i','v','x','g'];
 // Si otra pestaña cambia el inventario o las islas, se recarga al abrirla
 let actual='';const sucias=new Set();
-addEventListener('storage',e=>{if(['inventario-v1','islas-v1',null].includes(e.key))document.querySelectorAll('iframe').forEach(f=>{if(f.id!==actual)sucias.add(f.id)})});
+addEventListener('storage',e=>{if(['inventario-v1','islas-v1','registro-v1',null].includes(e.key))document.querySelectorAll('iframe').forEach(f=>{if(f.id!==actual)sucias.add(f.id)})});
 function ver(v){actual=v;if(sucias.delete(v))document.getElementById(v).contentWindow.location.reload();for(const f of document.querySelectorAll('iframe'))f.hidden=f.id!==v;for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.v===v);try{localStorage.setItem('tab',v)}catch(e){}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>ver(b.dataset.v));let v='r';try{const s=localStorage.getItem('tab');if(TABS.includes(s))v=s}catch(e){}ver(v);
 </script></body></html>

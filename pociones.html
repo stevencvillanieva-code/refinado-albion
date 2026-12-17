@@ -15,6 +15,7 @@ section{background:linear-gradient(145deg,#302e26,#24231e);border:1px solid var(
 @media(max-width:460px){main{padding:16px 10px 32px}.ing{grid-template-columns:minmax(0,1fr) 78px 78px;gap:6px}.ing input{padding:8px 5px;font-size:12px}input[type=text]{width:110px}.big{font-size:2.3rem}}
 .ing{grid-template-columns:minmax(0,1fr) 92px 92px!important;gap:6px!important}.ing>*{min-width:0}.ing input{width:100%!important;min-width:0!important;box-sizing:border-box;padding-left:5px!important;padding-right:5px!important}
 input,select,textarea{font-size:16px!important}html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+#actual small{display:block}
 </style></head><body><main>
 <h1>Pociones</h1>
 <select id="pot" hidden></select>
@@ -265,6 +266,7 @@ function calc(){
  h+=`<h2>Para llegar a ${T} tandas te falta</h2>`;
  for(const [i,q2] of Object.entries(p.receta)){const f=need(i,q2,T,id)-num(S.inv[i]);h+=row(i,f>0?fmt(f):'nada')}
  h+='<h2>Sobrante al terminar</h2>'+Object.keys(p.receta).map(i=>row(i,fmt(s.d[i]))).join('');
+ if(s.n&&v){window.reg={tipo:'Poción',nombre:p.nombre+' '+id.split('.').slice(1).map(x=>'.'+x).join(''),cant:Math.round(s.pots),costo:Math.round(s.total),venta:Math.round(s.total+s.gan)};h+='<button id="btnReg">Guardar en registro</button>'}
  if(s.n>0)h+=bloqueDescuento(id,p,s.n,s.neto,firmaInv);
  $('res').innerHTML=h;
  const l=Object.keys(R).map(k=>[k,sim(R[k],k)]).filter(x=>x[1].n).sort((a,b)=>(num(S.venta[b[0]])?b[1].gan:-1e18)-(num(S.venta[a[0]])?a[1].gan:-1e18));
@@ -303,4 +305,8 @@ document.addEventListener('input',e=>{const t=e.target;
 $('todas').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.pot=b.dataset.k.split('.')[0];save();draw();scrollTo(0,0)}});
 $('specs').innerHTML=['Maestría',...Object.keys(COD)].map(n=>`<label>${n=='Maestría'?'Maestría de alquimista':n}<input type="text" inputmode="numeric" data-s="${n}" value="${num(S.spec[n])||''}"></label>`).join('');
 draw();
-</script></body></html>
+</script><script>
+document.addEventListener('click',e=>{const b=e.target.closest('#btnReg');if(!b||!window.reg)return;
+ try{const l=JSON.parse(localStorage.getItem('registro-v1')||'[]');l.push({...window.reg,id:Date.now()});localStorage.setItem('registro-v1',JSON.stringify(l));b.textContent='Guardado ✓';b.disabled=true}catch(err){b.textContent='No se pudo guardar'}});
+</script>
+</body></html>
