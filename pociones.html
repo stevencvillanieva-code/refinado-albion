@@ -38,6 +38,7 @@ input,select,textarea{font-size:16px!important}html{touch-action:manipulation;-w
 <label>Lugar<select id="lugar"><option value="bre">Brecilien</option><option value="ciu">Otra ciudad</option><option value="isla">Mi isla</option></select></label>
 <label>Bono diario<select id="bono"><option value="0">No hay</option><option value="0.1">Plata +10%</option><option value="0.2">Oro +20%</option></select></label>
 <label>Usar foco<input type="checkbox" id="foco"></label>
+<label>Foco disponible (máx. 30000)<input type="number" id="foco-disp" min="0" max="30000" placeholder="10000"></label>
 <label>Foco por tanda (esta poción)<input type="text" inputmode="decimal" id="fpt"></label>
 <label>Precio puesto (100 nutrición)<input type="text" inputmode="decimal" id="puesto"></label>
 <label>Venta por poción<input type="text" inputmode="decimal" id="venta"></label>
@@ -109,10 +110,11 @@ const sinRetorno=i=>/^(garra|raiz|colmillo|cuerno|diente|pluma) /.test(i);
 const dev=(i,q,r)=>sinRetorno(i)?0:pyRound(q*r/100);
 const nv=n=>Math.min(100,num(S.spec[n]));
 function efic(id){const f=B[id.split('.')[0]].familia;return 30*nv('Maestría')+30*Object.keys(COD).reduce((a,k)=>a+nv(k),0)+250*nv(f)}
+function focoDisp(){const e=document.getElementById('foco-disp');return Math.max(0,Math.min(30000,e&&e.value!==''?+e.value:10000))}
 function costeFoco(id){const b=S.base[id];return b?Math.ceil(b*Math.pow(.5,efic(id)/1e4)-1e-6):0}
 function sim(p,id){
  const d={},neto={};for(const i in p.receta){d[i]=num(S.inv[i]);neto[i]=0}
- const fpt=costeFoco(id);let foco=30000,n=0,con=0;
+ const fpt=costeFoco(id);let foco=focoDisp(),n=0,con=0;
  while(n<100000&&Object.entries(p.receta).every(([i,q])=>d[i]>=q)){
   const usa=S.foco&&fpt>0&&foco>=fpt;if(usa){foco-=fpt;con++}
   const r=rrr(usa);
@@ -121,9 +123,9 @@ function sim(p,id){
  const pots=n*p.rinde,nut=p.item_value*.1125*p.rinde*n;
  const rec=Object.keys(neto).reduce((a,i)=>a+neto[i]*num(S.cost[i]),0);
  const est=nut/100*num(S.puesto),total=rec+est,gan=pots*num(S.venta[id])-total;
- return{n,con,sin:n-con,gasto:30000-foco,d,neto,pots,rec,est,total,gan}
+ return{n,con,sin:n-con,gasto:focoDisp()-foco,d,neto,pots,rec,est,total,gan}
 }
-function need(i,q,T,id){let bal=0,max=0,foco=30000;const fpt=costeFoco(id);
+function need(i,q,T,id){let bal=0,max=0,foco=focoDisp();const fpt=costeFoco(id);
  for(let k=0;k<T;k++){const u=S.foco&&fpt>0&&foco>=fpt;if(u)foco-=fpt;max=Math.max(max,q-bal);bal+=dev(i,q,rrr(u))-q}return max}
 function row(a,b,c=''){return `<div class="row"><span>${a}</span><b class="${c}">${b}</b></div>`}
 
@@ -145,7 +147,7 @@ function bloqueDescuento(id,p,tandas,netoMap,firmaLote){
 function porCantidad(id,p){
  const T=Math.min(20000,Math.ceil(num(S.quiero)/p.rinde));
  if(!T)return '<p>Escribe cuántas pociones quieres hacer.</p>';
- const fpt=costeFoco(id);let foco=30000,con=0;const usos=[];
+ const fpt=costeFoco(id);let foco=focoDisp(),con=0;const usos=[];
  for(let k=0;k<T;k++){const u=S.foco&&fpt>0&&foco>=fpt;if(u){foco-=fpt;con++}usos.push(u)}
  let compra=0,real=0,filas='',sobra='';const netoMap={};
  for(const [i,q] of Object.entries(p.receta)){const n=need(i,q,T,id),neto=usos.reduce((a,u)=>a+q-dev(i,q,rrr(u)),0),c=num(S.cost[i]);
@@ -153,7 +155,7 @@ function porCantidad(id,p){
  const pots=T*p.rinde,est=p.item_value*.1125*pots/100*num(S.puesto),total=real+est,v=num(S.venta[id]);
  const firma=`q|${id}|${T}|${S.lugar}|${S.bono}|${S.foco?1:0}|${fpt}|${Object.values(netoMap).map(x=>Math.round(x)).join(',')}`;
  let h=`<div class="big">${fmt(pots)}</div><small>pociones en ${T} tandas</small><h2>Materiales que necesitas</h2>`+filas;
- if(S.foco)h+=fpt?row('Con foco / sin foco',`${con} / ${T-con}`)+row('Foco gastado',fmt(30000-foco)):'<p class="bad">Escribe el foco por tanda para calcular con foco.</p>';
+ if(S.foco)h+=fpt?row('Con foco / sin foco',`${con} / ${T-con}`)+row('Foco gastado',fmt(focoDisp()-foco)):'<p class="bad">Escribe el foco por tanda para calcular con foco.</p>';
  h+=row('Compra de materiales',fmt(Math.round(compra)))+row('Coste del puesto',fmt(Math.round(est)))+row('Coste real por poción',fmt(total/pots));
  if(v){const g=pots*v-total;h+=row('Ganancia neta',fmt(Math.round(g)),g<0?'bad':'good')}
  return h+'<h2>Te va a sobrar</h2>'+sobra+bloqueDescuento(id,p,T,netoMap,firma)}
@@ -241,7 +243,7 @@ function calc(){
  if(q){
   const k=key(S.pot),p=R[k],T=Math.min(20000,Math.ceil(num(S.quiero)/p.rinde));
   if(T>0){
-   const fpt=costeFoco(k);let foco=30000;const usos=[];
+   const fpt=costeFoco(k);let foco=focoDisp();const usos=[];
    for(let idx=0;idx<T;idx++){const u=S.foco&&fpt>0&&foco>=fpt;if(u)foco-=fpt;usos.push(u)}
    const netoMap={};
    for(const [i,qIng] of Object.entries(p.receta)){netoMap[i]=usos.reduce((a,u)=>a+qIng-dev(i,qIng,rrr(u)),0)}
@@ -308,5 +310,35 @@ draw();
 </script><script>
 document.addEventListener('click',e=>{const b=e.target.closest('#btnReg');if(!b||!window.reg)return;
  try{const l=JSON.parse(localStorage.getItem('registro-v1')||'[]');l.push({...window.reg,id:Date.now()});localStorage.setItem('registro-v1',JSON.stringify(l));b.textContent='Guardado ✓';b.disabled=true}catch(err){b.textContent='No se pudo guardar'}});
+</script>
+<div id="alq" style="margin:16px 0"><h2>¿Qué poción me conviene?</h2>
+<select id="al-f"><option value="0">Sin foco</option><option value="1">Con foco</option></select>
+<select id="al-c"><option value="0.15">En Brecilien (bono pociones)</option><option value="0">Otra ciudad</option></select>
+<input id="al-p" type="number" placeholder="Puesto: precio por 100 nutrición (500)">
+<button id="al-go">🔎 Buscar la más rentable</button><small id="al-st"></small><div id="al-r"></div></div>
+<script>
+document.getElementById('al-go').onclick=async()=>{const q=i=>document.getElementById(i),b=q('al-go');b.disabled=true;q('al-r').innerHTML='';
+ const ID={'agarico arcano':'T2_AGARIC','consuelda hojabrillante':'T3_COMFREY','bardana almenada':'T4_BURDOCK','cardo dragon':'T5_TEASEL','dedalera elusiva':'T6_FOXGLOVE','gordolobo de fuego':'T7_MULLEIN','milenrama demoniaca':'T8_YARROW','huevo de gallina':'T3_EGG','huevo de ganso':'T5_EGG','leche de cabra':'T4_MILK','leche de oveja':'T6_MILK','leche de vaca':'T8_MILK','mantequilla de cabra':'T4_BUTTER','mantequilla de oveja':'T6_BUTTER','mantequilla de vaca':'T8_BUTTER','snapp de patata':'T6_ALCOHOL','alcohol de maiz':'T7_ALCOHOL','alcohol de calabaza':'T8_ALCOHOL'};
+ const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),raros=new Set();
+ try{q('al-st').textContent='Buscando ingredientes…';
+  const faltan=[...new Set(Object.values(B).flatMap(p=>Object.keys(p.receta)))].filter(n=>!ID[n]);
+  const l=await(await fetch('https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/formatted/items.json')).json();
+  for(const n of faltan){const w=norm(n).split(' ').filter(x=>x.length>2),m=l.filter(x=>x.LocalizedNames&&/ALCHEMY/.test(x.UniqueName)&&w.every(p=>norm(x.LocalizedNames['ES-ES']||'').includes(p)));if(m.length===1){ID[n]=m[0].UniqueName;raros.add(n)}}
+  const pots=Object.entries(B).map(([k,p])=>({k,p,id:`T${p.nombre.match(/T(\d)/)[1]}_POTION_${COD[p.familia]}`})),ids=[...new Set([...Object.values(ID),...pots.map(x=>x.id)])],d={};
+  const srv=(()=>{try{return localStorage.getItem('precios-srv')||'west'}catch(e){return'west'}})();
+  for(let i=0;i<ids.length;i+=80){const r=await fetch(`https://${srv}.albion-online-data.com/api/v2/stats/prices/${ids.slice(i,i+80).join(',')}?locations=Thetford,Fort Sterling,Lymhurst,Bridgewatch,Martlock,Caerleon,Brecilien&qualities=1`);if(!r.ok)throw 0;(await r.json()).forEach(x=>(d[x.item_id]=d[x.item_id]||[]).push(x))}
+  const best=(i,dir)=>(d[i]||[]).filter(x=>x.sell_price_min>0&&Date.now()-Date.parse(x.sell_price_min_date+'Z')<864e5).sort((a,c)=>dir*(a.sell_price_min-c.sell_price_min))[0];
+  const bon=.18+ +q('al-c').value+(q('al-f').value==='1'?.59:0),rr=bon/(1+bon),fee=+q('al-p').value||500,out=[];let sin=0;
+  for(const {k,p,id} of pots){const v=best(id,-1),ing=Object.entries(p.receta).map(([n,c])=>({n,c,a:ID[n]&&best(ID[n],1)}));if(!v||ing.some(x=>!x.a)){sin++;continue}
+   const mat=ing.reduce((s,x)=>s+x.c*x.a.sell_price_min*(raros.has(x.n)?1:1-rr),0),g=v.sell_price_min*p.rinde*.935-mat-p.item_value*.1125*p.rinde*fee/100;
+   if(g>0)out.push({fc:q('al-f').value==='1'?costeFoco(k):0,p,id,g,m:g/mat*100,v,ing})}
+  out.sort(q('al-f').value==='1'?(a,c)=>(c.fc?c.g/c.fc:0)-(a.fc?a.g/a.fc:0)||c.g-a.g:(a,c)=>c.g-a.g);const f=n=>Math.round(n).toLocaleString('es');
+  q('al-r').innerHTML=out.slice(0,10).map(o=>`<p><img src="https://render.albiononline.com/v1/item/${o.id}.png?size=64" width="48" alt=""><br><b>${o.p.nombre}: +${f(o.g)} por tanda</b> (${f(o.m)}%)<br>${q('al-f').value!=='1'?'':o.fc?`Tu foco alcanza para ${Math.floor(focoDisp()/o.fc)} tandas = <b>${f(Math.floor(focoDisp()/o.fc)*o.g)}</b><br>`:'Falta el foco base de esta poción<br>'}Vende en ${o.v.city} a ${f(o.v.sell_price_min)}<br><small>${o.ing.map(x=>`${x.c} ${x.n}: ${x.a.city} a ${f(x.a.sell_price_min)}`).join('<br>')}</small></p>`).join('');
+  q('al-st').textContent=`${out.length?'Las más rentables (Premium, encantamiento .0).':'Ninguna rentable con precios recientes.'} ${sin} sin datos suficientes.`}
+ catch(e){q('al-st').textContent='No se pudo consultar. Espera un minuto e inténtalo otra vez.'}b.disabled=false};
+</script>
+<script>
+(()=>{const e=document.getElementById('foco-disp');try{e.value=localStorage.getItem('pociones-foco')||''}catch(x){}
+e.addEventListener('input',()=>{if(+e.value>30000)e.value=30000;try{localStorage.setItem('pociones-foco',e.value)}catch(x){}calc()})})();
 </script>
 </body></html>

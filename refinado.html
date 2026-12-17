@@ -331,4 +331,26 @@ $('go').onclick=load;load();setInterval(load,300000);
 document.addEventListener('click',e=>{const b=e.target.closest('#btnReg');if(!b||!window.reg)return;
  try{const l=JSON.parse(localStorage.getItem('registro-v1')||'[]');l.push({...window.reg,id:Date.now()});localStorage.setItem('registro-v1',JSON.stringify(l));b.textContent='Guardado ✓';b.disabled=true}catch(err){b.textContent='No se pudo guardar'}});
 </script>
+<h2>¿Qué me conviene refinar?</h2>
+<select id="modo"><option value="1">Con foco (plata por punto de foco)</option><option value="0">Sin foco (mayor margen)</option></select>
+<button id="rank">🔎 Buscar lo más rentable</button><small id="rst"></small><div id="rk"></div>
+<script>
+$('rank').onclick=async()=>{const b=$('rank');b.disabled=true;$('rk').innerHTML='';$('rst').textContent='Consultando precios…';
+ try{const id=(k,t,e)=>`T${t}_${k}`+(e?`_LEVEL${e}@${e}`:''),list=[];
+  for(const [nom,[r,p,cb]] of Object.entries(RES))for(let t=4;t<=8;t++)for(let e=0;e<=(r==='ROCK'?0:4);e++)list.push({nom,cb,t,e,raw:id(r,t,e),out:id(p,t,e),low:id(p,t-1,t>4?e:0)});
+  const ids=[...new Set(list.flatMap(x=>[x.raw,x.out,x.low]))],d={};
+  for(let i=0;i<ids.length;i+=80){const r=await fetch(`https://${$('srv').value}.albion-online-data.com/api/v2/stats/prices/${ids.slice(i,i+80).join(',')}?locations=${CITIES.join(',')}&qualities=1`);if(!r.ok)throw 0;(await r.json()).forEach(q=>(d[q.item_id]=d[q.item_id]||[]).push(q))}
+  const best=(i,dir)=>(d[i]||[]).filter(q=>q.sell_price_min>0&&Date.now()-Date.parse(q.sell_price_min_date+'Z')<864e5).sort((a,c)=>dir*(a.sell_price_min-c.sell_price_min))[0];
+  const foco=$('modo').value==='1',tax=+$('tax').value+.025,out=[];
+  for(const x of list){const a=best(x.raw,1),l=best(x.low,1),v=best(x.out,-1);if(!a||!l||!v)continue;
+   let s=[];try{s=JSON.parse(localStorage.getItem('ref-spec-'+x.nom))||[]}catch(e){}s=[0,1,2,3,4,5].map(i=>+s[i]||0);
+   const bonus=.18+.4+(foco?.59:0)+ +$('daily').value,rr=bonus/(1+bonus);
+   const g=v.sell_price_min*(1-tax)-(RAW[x.t]*a.sell_price_min+l.sell_price_min)*(1-rr)-(2**(x.t+x.e))*.1125*+$('fee').value/100;
+   const fc=FOC[x.t+x.e]*.5**((30*(s[0]+s[1]+s[2]+s[3]+s[4]+s[5])+250*s[x.t-3])/10000);
+   if(g>0)out.push({x,g,fc,score:foco?g/fc:g/(v.sell_price_min-g),a,l,v})}
+  out.sort((m,n)=>n.score-m.score);const pool=Math.min(30000,+$('focus').value||0);
+  $('rk').innerHTML=out.slice(0,10).map(o=>{const n=Math.floor(pool/o.fc);return `<div class="buy"><img src="https://render.albiononline.com/v1/item/${o.x.out}.png?size=96" alt=""><span><b>+${fmt(o.g)} c/u</b>${o.x.nom} ${o.x.t}.${o.x.e} · refina en ${o.x.cb}<br>Crudo en ${o.a.city}, anterior en ${o.l.city}, vende en ${o.v.city}${foco?`<br>Con tu foco: ${fmt(n)} unidades = ${fmt(n*o.g)}`:''}</span></div>`}).join('');
+  $('rst').textContent=out.length?'Top 10 con precios de menos de 24 h, refinando en la ciudad con bono.':'No hay resultados rentables con precios recientes.'}
+ catch(e){$('rst').textContent='No se pudo consultar. Espera un minuto e inténtalo otra vez.'}b.disabled=false};
+</script>
 </body></html>

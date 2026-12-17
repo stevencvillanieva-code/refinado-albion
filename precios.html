@@ -52,7 +52,7 @@ try{$('srv').value=localStorage.getItem('precios-srv')||'west'}catch(e){}
 <select id="dest"><option value="bm">Vender al Mercado negro</option><option value="city">Orden de venta en ciudad</option></select>
 <select id="max"><option value="6">Datos de menos de 6 h</option><option value="24" selected>Menos de 24 h</option><option value="72">Menos de 3 días</option></select>
 <select id="pre"><option value="1">Premium</option><option value="0">Sin premium</option></select></div>
-<button id="scan">🔎 Buscar ganancias</button><small id="ost"></small><div id="ops"></div>
+<input id="carga" type="number" placeholder="Carga libre de tu montura (kg), opcional"><button id="scan">🔎 Buscar ganancias</button><small id="ost"></small><div id="ops"></div>
 <script>
 $('scan').onclick=async()=>{const b=$('scan');b.disabled=true;$('ops').innerHTML='';
  try{$('ost').textContent='Cargando objetos…';await cargar();if(!items)throw 0;
@@ -62,6 +62,7 @@ $('scan').onclick=async()=>{const b=$('scan');b.disabled=true;$('ops').innerHTML
    const r=await fetch(`https://${$('srv').value}.albion-online-data.com/api/v2/stats/prices/${ids.slice(i,i+80).join(',')}?locations=${CITIES.join(',')}&qualities=1`);if(!r.ok)throw 0;data.push(...await r.json())}
   const fresco=d=>d&&!d.startsWith('0001')&&(Date.now()-Date.parse(d+'Z'))/36e5<=lim,por={};
   data.forEach(d=>(por[d.item_id]=por[d.item_id]||[]).push(d));
+  const cap=+$('carga').value||0,W=cap?await pesos():{};
   const res=[];for(const id in por){const l=por[id];
    const buy=l.filter(d=>d.city!=='Black Market'&&d.sell_price_min>0&&fresco(d.sell_price_min_date)).sort((a,b)=>a.sell_price_min-b.sell_price_min)[0];if(!buy)continue;
    const f=bm?'buy_price_max':'sell_price_min';
@@ -70,8 +71,15 @@ $('scan').onclick=async()=>{const b=$('scan');b.disabled=true;$('ops').innerHTML
    if(g>0)res.push({id,g,p:g/buy.sell_price_min*100,c:buy.sell_price_min,v:sel[f],de:buy.city,a:bm?'Mercado negro':sel.city,h1:edad(buy.sell_price_min_date),h2:edad(sel[f+'_date'])})}
   res.sort((a,b)=>b.g-a.g);const top=res.slice(0,20),nom=id=>(items.find(i=>i.id===id)||{n:id}).n+' '+tag(id),n=x=>Math.round(x).toLocaleString('es');
   $('ost').textContent=res.length?`${res.length} con ganancia; muestro las ${top.length} mayores (después de impuestos).`:'Sin oportunidades con datos tan recientes. Prueba con más horas u otro tier.';
-  $('ops').innerHTML=top.map(o=>`<p>${icon(o.id)}<br><b>${esc(nom(o.id))}</b> <span class="best">+${n(o.g)} (${n(o.p)}%)</span><br>Compra en ${o.de}: ${n(o.c)} <small>${o.h1}</small><br>Vende en ${o.a}: ${n(o.v)} <small>${o.h2}</small>${!bm&&o.p>150?'<br><small>⚠️ Margen muy alto: puede que nadie compre a ese precio.</small>':''}</p>`).join('')+(top.length?'<button id="copy">Copiar para analizar con Claude</button>':'');
+  $('ops').innerHTML=top.map(o=>`<p>${icon(o.id)}<br><b>${esc(nom(o.id))}</b> <span class="best">+${n(o.g)} (${n(o.p)}%)</span><br>Compra en ${o.de}: ${n(o.c)} <small>${o.h1}</small><br>Vende en ${o.a}: ${n(o.v)} <small>${o.h2}</small>${cap?viaje(W[o.id.split('@')[0]],cap,o.g,o.c):''}${!bm&&o.p>150?'<br><small>⚠️ Margen muy alto: puede que nadie compre a ese precio.</small>':''}</p>`).join('')+(top.length?'<button id="copy">Copiar para analizar con Claude</button>':'');
   if(top.length)$('copy').onclick=e=>navigator.clipboard.writeText('Analiza estas oportunidades de Albion (riesgo, demanda y cuál haría primero):\n'+top.map(o=>`${nom(o.id)}: comprar en ${o.de} ${n(o.c)} (${o.h1}), vender en ${o.a} ${n(o.v)} (${o.h2}), ganancia ${n(o.g)}`).join('\n')).then(()=>e.target.textContent='Copiado ✓',()=>e.target.textContent='No se pudo copiar')}
  catch(e){$('ost').textContent='No se pudo consultar. Espera un minuto e inténtalo otra vez.'}b.disabled=false};
+</script>
+<script>
+let PW=null;
+async function pesos(){if(PW)return PW;try{const r=await fetch('https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/items.json');const m={};
+ (function ver(o){if(!o||typeof o!=='object')return;if(o['@uniquename']&&o['@weight'])m[o['@uniquename']]=+o['@weight'];Object.values(o).forEach(ver)})(await r.json());return PW=m}catch(e){return{}}}
+function viaje(w,cap,g,c){if(!w)return'<br><small>Peso no disponible</small>';const n=Math.floor(cap/w);
+ return `<br>🐂 ${n} piezas por viaje (${w} kg c/u) · ganancia <b>${Math.round(n*g).toLocaleString('es')}</b><br><small>Inversión ${Math.round(n*c).toLocaleString('es')}. Supone que hay oferta y demanda para todas.</small>`}
 </script>
 </body></html>
