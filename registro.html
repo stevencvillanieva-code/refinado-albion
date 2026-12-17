@@ -10,7 +10,7 @@ small{color:#a9a08e}.ok{color:#7ddc9a}.mal{color:#ff8f7a}
 <select id="per"><option value="0">Todo</option><option value="1">Hoy</option><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option></select>
 <div id="tot" class="c"></div><div id="lista"></div>
 <details class="c"><summary>Anotar a mano</summary>
-<select id="tipo"><option>Poción</option><option>Refinado</option></select><input id="nom" placeholder="Qué hiciste"><input id="cant" type="number" placeholder="Cantidad"><input id="cos" type="number" placeholder="Costo total"><input id="ven" type="number" placeholder="Venta total recibida"><button id="add">Añadir</button></details>
+<select id="tipo"><option>Poción</option><option>Refinado</option><option>Crafteo</option></select><input id="nom" placeholder="Qué hiciste"><input id="cant" type="number" placeholder="Cantidad"><input id="cos" type="number" placeholder="Costo total"><input id="ven" type="number" placeholder="Venta total recibida"><button id="add">Añadir</button></details>
 <script>
 const $=i=>document.getElementById(i),fmt=n=>Math.round(n).toLocaleString('es'),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const leer=()=>{try{return JSON.parse(localStorage.getItem('registro-v1'))||[]}catch(e){return[]}};
@@ -18,7 +18,7 @@ const guardar=l=>{try{localStorage.setItem('registro-v1',JSON.stringify(l))}catc
 const gan=r=>`<b class="${r.venta-r.costo<0?'mal':'ok'}">${fmt(r.venta-r.costo)}</b>`;
 function pintar(){const d=+$('per').value,desde=d?new Date().setHours(0,0,0,0)-(d-1)*864e5:0,l=leer().filter(r=>r.id>=desde);
  const suma=a=>({costo:a.reduce((s,r)=>s+r.costo,0),venta:a.reduce((s,r)=>s+r.venta,0)});
- $('tot').innerHTML=['Poción','Refinado'].map(t=>`<div class="f"><span>${t}</span>${gan(suma(l.filter(r=>r.tipo===t)))}</div>`).join('')+`<div class="f"><strong>Ganancia total</strong>${gan(suma(l))}</div>`;
+ $('tot').innerHTML=['Poción','Refinado','Crafteo'].map(t=>`<div class="f"><span>${t}</span>${gan(suma(l.filter(r=>r.tipo===t)))}</div>`).join('')+`<div class="f"><strong>Ganancia total</strong>${gan(suma(l))}</div>`;
  $('lista').innerHTML=l.sort((a,b)=>b.id-a.id).map(r=>`<div class="c"><div class="f"><span>${esc(r.nombre)} × ${fmt(r.cant)}</span>${gan(r)}</div><small>${esc(r.tipo)} · ${new Date(r.id).toLocaleDateString('es')} · costo ${fmt(r.costo)} · ${r.real?'venta real':'venta estimada'}</small><div class="f"><input type="number" data-v="${r.id}" value="${r.venta}" aria-label="Venta total"><button data-b="${r.id}">Borrar</button></div></div>`).join('')||'<p><small>Aún no hay registros en este periodo.</small></p>'}
 $('lista').onchange=e=>{const id=+e.target.dataset.v;if(id)guardar(leer().map(r=>r.id===id?{...r,venta:+e.target.value||0,real:true}:r))};
 $('lista').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.textContent==='Borrar'){b.textContent='¿Seguro?';return}guardar(leer().filter(r=>r.id!==+b.dataset.b))};
