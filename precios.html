@@ -46,4 +46,32 @@ async function precios(){if(!cur)return;const i=cur,q=$('q').value,out=$('res');
 $('s').onfocus=cargar;$('s').oninput=()=>{cargar();buscar()};$('q').onchange=precios;
 $('srv').onchange=()=>{try{localStorage.setItem('precios-srv',$('srv').value)}catch(e){}precios()};
 try{$('srv').value=localStorage.getItem('precios-srv')||'west'}catch(e){}
-</script></body></html>
+</script><h2>Buscar oportunidades</h2>
+<select id="cat"><option value="_ARMOR_CLOTH_|_HEAD_CLOTH_|_SHOES_CLOTH_">Equipo de tela</option><option value="_ARMOR_LEATHER_|_HEAD_LEATHER_|_SHOES_LEATHER_">Equipo de cuero</option><option value="_ARMOR_PLATE_|_HEAD_PLATE_|_SHOES_PLATE_">Equipo de placas</option><option value="^T\d_(MAIN|2H)_(?!TOOL)">Armas</option><option value="^T\d_(BAG|CAPE)">Bolsas y capas</option></select>
+<div class="g"><select id="ot"><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+<select id="dest"><option value="bm">Vender al Mercado negro</option><option value="city">Orden de venta en ciudad</option></select>
+<select id="max"><option value="6">Datos de menos de 6 h</option><option value="24" selected>Menos de 24 h</option><option value="72">Menos de 3 días</option></select>
+<select id="pre"><option value="1">Premium</option><option value="0">Sin premium</option></select></div>
+<button id="scan">🔎 Buscar ganancias</button><small id="ost"></small><div id="ops"></div>
+<script>
+$('scan').onclick=async()=>{const b=$('scan');b.disabled=true;$('ops').innerHTML='';
+ try{$('ost').textContent='Cargando objetos…';await cargar();if(!items)throw 0;
+  const re=new RegExp($('cat').value),t='T'+$('ot').value+'_',ids=items.map(i=>i.id).filter(i=>i.startsWith(t)&&re.test(i));
+  const bm=$('dest').value==='bm',lim=+$('max').value,tax=($('pre').value==='1'?.04:.08)+(bm?0:.025),data=[];
+  for(let i=0;i<ids.length;i+=80){$('ost').textContent=`Consultando ${Math.min(i+80,ids.length)} de ${ids.length}…`;
+   const r=await fetch(`https://${$('srv').value}.albion-online-data.com/api/v2/stats/prices/${ids.slice(i,i+80).join(',')}?locations=${CITIES.join(',')}&qualities=1`);if(!r.ok)throw 0;data.push(...await r.json())}
+  const fresco=d=>d&&!d.startsWith('0001')&&(Date.now()-Date.parse(d+'Z'))/36e5<=lim,por={};
+  data.forEach(d=>(por[d.item_id]=por[d.item_id]||[]).push(d));
+  const res=[];for(const id in por){const l=por[id];
+   const buy=l.filter(d=>d.city!=='Black Market'&&d.sell_price_min>0&&fresco(d.sell_price_min_date)).sort((a,b)=>a.sell_price_min-b.sell_price_min)[0];if(!buy)continue;
+   const f=bm?'buy_price_max':'sell_price_min';
+   const sel=l.filter(d=>(d.city==='Black Market')===bm&&d.city!==buy.city&&d[f]>0&&fresco(d[f+'_date'])).sort((a,b)=>b[f]-a[f])[0];if(!sel)continue;
+   const g=sel[f]*(1-tax)-buy.sell_price_min;
+   if(g>0)res.push({id,g,p:g/buy.sell_price_min*100,c:buy.sell_price_min,v:sel[f],de:buy.city,a:bm?'Mercado negro':sel.city,h1:edad(buy.sell_price_min_date),h2:edad(sel[f+'_date'])})}
+  res.sort((a,b)=>b.g-a.g);const top=res.slice(0,20),nom=id=>(items.find(i=>i.id===id)||{n:id}).n+' '+tag(id),n=x=>Math.round(x).toLocaleString('es');
+  $('ost').textContent=res.length?`${res.length} con ganancia; muestro las ${top.length} mayores (después de impuestos).`:'Sin oportunidades con datos tan recientes. Prueba con más horas u otro tier.';
+  $('ops').innerHTML=top.map(o=>`<p>${icon(o.id)}<br><b>${esc(nom(o.id))}</b> <span class="best">+${n(o.g)} (${n(o.p)}%)</span><br>Compra en ${o.de}: ${n(o.c)} <small>${o.h1}</small><br>Vende en ${o.a}: ${n(o.v)} <small>${o.h2}</small>${!bm&&o.p>150?'<br><small>⚠️ Margen muy alto: puede que nadie compre a ese precio.</small>':''}</p>`).join('')+(top.length?'<button id="copy">Copiar para analizar con Claude</button>':'');
+  if(top.length)$('copy').onclick=e=>navigator.clipboard.writeText('Analiza estas oportunidades de Albion (riesgo, demanda y cuál haría primero):\n'+top.map(o=>`${nom(o.id)}: comprar en ${o.de} ${n(o.c)} (${o.h1}), vender en ${o.a} ${n(o.v)} (${o.h2}), ganancia ${n(o.g)}`).join('\n')).then(()=>e.target.textContent='Copiado ✓',()=>e.target.textContent='No se pudo copiar')}
+ catch(e){$('ost').textContent='No se pudo consultar. Espera un minuto e inténtalo otra vez.'}b.disabled=false};
+</script>
+</body></html>
