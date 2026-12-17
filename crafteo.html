@@ -1,63 +1,316 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crafteo</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crafteo — Albion Calc</title>
 <style>
-:root{color-scheme:dark}body{margin:0 auto;padding:14px;max-width:600px;background:#1a1915;color:#eee7d7;font:15px system-ui}h1{font:22px Georgia,serif;color:#e1c47f;margin:0 0 10px}
-input,select,button{box-sizing:border-box;width:100%;font-size:16px;padding:9px;margin-top:4px;background:#24231e;color:#eee7d7;border:1px solid #665638;border-radius:6px}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}label,small{color:#a9a08e;font-size:13px}.c{background:#24231e;border:1px solid #5b503b;border-radius:8px;padding:10px;margin-top:8px}.ok{color:#7ddc9a}img{width:56px;height:56px;float:right}
+:root{color-scheme:dark;--bg:#1a1915;--card:#24231e;--card2:#2e2c24;--ink:#eee7d7;--mut:#b5aa94;--acc:#c5a15b;--acc2:#e2c47d;--good:#7ddc9a;--bad:#d17a69;--line:#5b503b}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom,0px));max-width:760px;background:radial-gradient(ellipse at 50% 0,#302b20 0,var(--bg) 65%);color:var(--ink);font:15px/1.45 Georgia,serif}
+h1{font:700 22px/1.2 Georgia,serif;color:#f0dba9;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--acc);text-transform:uppercase;letter-spacing:.8px}
+h2{font:700 14px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.7px;color:#e1c47f;margin:16px 0 8px}
+input,select,button{box-sizing:border-box;width:100%;font-size:16px;padding:9px 10px;margin-top:4px;background:#191914;color:#eee7d7;border:1px solid #665638;border-radius:6px}
+input:focus,select:focus{outline:none;border-color:var(--acc2)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+label{display:flex;flex-direction:column;color:var(--mut);font:12px/1.3 system-ui,sans-serif}
+small,.mut{color:var(--mut);font-size:12px;font-family:system-ui,sans-serif}
+.c{background:linear-gradient(145deg,#2c2a22,#21201a);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}
+.ok{color:var(--good)}.bad{color:var(--bad)}
+img{width:56px;height:56px;object-fit:contain;background:#171611;border:1px solid #51452f;border-radius:5px;float:right;margin-left:10px}
+button{font:700 14px system-ui,sans-serif;background:linear-gradient(#8b7040,#5c4728);border-color:var(--acc);color:#fff1cf;cursor:pointer;margin-top:10px}
+button:hover{filter:brightness(1.12)}
+button.sec{background:linear-gradient(#353024,#242118);border-color:#5e5138;color:var(--ink);font-weight:600;margin-top:6px;padding:7px 10px;font-size:13px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #ffffff12;font:13px system-ui,sans-serif}
+.row:last-child{border-bottom:0}
+.ing-grid{display:grid;grid-template-columns:minmax(0,1fr) 115px auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff12;font:13px system-ui,sans-serif}
+.ing-grid:last-child{border-bottom:0}
+.ing-grid input{margin-top:0;padding:7px 8px;text-align:right}
+.ing-grid .mini{margin-top:0;padding:7px 8px;width:auto;font-size:12px}
+@media(max-width:520px){.g{grid-template-columns:1fr}.ing-grid{grid-template-columns:minmax(0,1fr) 96px auto;gap:6px}}
 </style></head><body>
-<h1>¿Qué me conviene craftear?</h1>
-<div class="g">
-<label>Categoría<select id="cat"><option value="_ARMOR_CLOTH_|_HEAD_CLOTH_|_SHOES_CLOTH_">Equipo de tela</option><option value="_ARMOR_LEATHER_|_HEAD_LEATHER_|_SHOES_LEATHER_">Equipo de cuero</option><option value="_ARMOR_PLATE_|_HEAD_PLATE_|_SHOES_PLATE_">Equipo de placas</option><option value="^T\d_(MAIN|2H)_(?!TOOL)">Armas</option><option value="^T\d_(BAG|CAPE)">Bolsas y capas</option></select></label>
-<label>Tier<select id="tier"><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-<label>Encantamiento<select id="ench"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
-<label>Vender en<select id="dest"><option value="bm">Mercado negro</option><option value="city">Orden en ciudad</option></select></label>
-<label>Ciudad de crafteo<select id="bono"><option value="0.15">Con bono para el objeto</option><option value="0">Sin bono</option></select></label>
-<label>Bono diario<select id="daily"><option value="0">Sin bono</option><option value="0.1">+10%</option><option value="0.2">+20%</option></select></label>
-<label>Usar foco<select id="uf"><option value="0">No</option><option value="1">Sí</option></select></label>
-<label>Foco disponible (máx. 30000)<input id="foco" type="number" value="10000"></label>
-<label>Tu maestría (0–100)<input id="mas" type="number" value="0"></label>
-<label>Tu espec del objeto (0–100)<input id="esp" type="number" value="0"></label>
-<label>Puesto (100 nutrición)<input id="fee" type="number" value="500"></label>
-<label>Cuenta<select id="pre"><option value="0.04">Premium</option><option value="0.08">Sin premium</option></select></label>
-<label>Servidor<select id="srv"><option value="west">Américas</option><option value="europe">Europa</option><option value="east">Asia</option></select></label>
+<h1>Crafteo de equipo</h1>
+
+<div class="c">
+  <div class="g">
+    <label>Modo de cálculo
+      <select id="modo">
+        <option value="top">Buscar mejores oportunidades</option>
+        <option value="pick">Elegir un objeto concreto</option>
+      </select>
+    </label>
+    <label>Categoría
+      <select id="cat">
+        <option value="_ARMOR_CLOTH_|_HEAD_CLOTH_|_SHOES_CLOTH_">Equipo de tela</option>
+        <option value="_ARMOR_LEATHER_|_HEAD_LEATHER_|_SHOES_LEATHER_">Equipo de cuero</option>
+        <option value="_ARMOR_PLATE_|_HEAD_PLATE_|_SHOES_PLATE_">Equipo de placas</option>
+        <option value="^T\d_(MAIN|2H)_(?!TOOL)">Armas</option>
+        <option value="^T\d_(BAG|CAPE)">Bolsas y capas</option>
+      </select>
+    </label>
+    <label>Tier<select id="tier"><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+    <label>Encantamiento<select id="ench"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+    <label>Vender en<select id="dest"><option value="bm">Mercado negro (orden compra)</option><option value="city">Ciudad (venta directa)</option></select></label>
+    <label>Ciudad de crafteo<select id="bono"><option value="0.15">Con bono para el objeto (+15%)</option><option value="0">Sin bono</option></select></label>
+    <label>Bono diario<select id="daily"><option value="0">Sin bono</option><option value="0.1">+10%</option><option value="0.2">+20%</option></select></label>
+    <label>Usar foco<select id="uf"><option value="0">No</option><option value="1">Sí</option></select></label>
+    <label>Foco disponible (máx. 30000)<input id="foco" type="number" value="10000"></label>
+    <label>Tu maestría (0–100)<input id="mas" type="number" value="0"></label>
+    <label>Tu espec del objeto (0–100)<input id="esp" type="number" value="0"></label>
+    <label>Puesto (por 100 nutrición)<input id="fee" type="number" value="500"></label>
+    <label>Cuenta<select id="pre"><option value="0.04">Premium (4% tasa)</option><option value="0.08">Sin premium (8% tasa)</option></select></label>
+    <label>Servidor<select id="srv"><option value="europe">Europa</option><option value="west">Américas</option><option value="east">Asia</option></select></label>
+  </div>
+
+  <div id="wrapItem" style="display:none;margin-top:10px">
+    <label>Objeto a calcular
+      <select id="itemSel"><option value="">Pulsa "Cargar / Buscar" para ver objetos...</option></select>
+    </label>
+  </div>
+
+  <button id="go">🔎 Cargar y calcular</button>
+  <small id="st" style="display:block;margin-top:6px">La primera carga descarga las recetas; usa wifi o buena conexión.</small>
 </div>
-<button id="go">🔎 Buscar oportunidades</button><small id="st">La primera búsqueda descarga las recetas; usa wifi.</small><div id="out"></div>
+
+<div id="manualBox" class="c" style="display:none">
+  <h2 style="margin-top:0">Ajuste manual de precios (opcional)</h2>
+  <p class="mut" style="margin:0 0 8px">Si dejas un campo vacío, se usa el precio de mercado encontrado. Escribe un número para forzar tu propio precio.</p>
+  <div id="manualVentaWrap"></div>
+  <div id="manualResWrap"></div>
+  <button type="button" class="sec" id="btnLimpiarManual">Borrar precios manuales y usar mercado</button>
+</div>
+
+<div id="out"></div>
+
 <script>
 const $=i=>document.getElementById(i),BASE='https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/';
 const CITIES=['Thetford','Fort Sterling','Lymhurst','Bridgewatch','Martlock','Caerleon','Brecilien','Black Market'];
-const arr=x=>x?[].concat(x):[],f=n=>Math.round(n).toLocaleString('es'),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-let REC=null,NOM=null,mejores=[];
-async function datos(){if(REC)return;
+const arr=x=>x?[].concat(x):[],f=n=>Math.round(n).toLocaleString('es-ES'),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const numOrNull=v=>{const s=String(v??'').trim().replace(',','.');if(!s)return null;const n=Number(s);return Number.isFinite(n)&&n>=0?n:null};
+
+let REC=null,NOM=null,preciosCache={},ultimoListado=[],actualPickId='';
+let manualPrecios={recursos:{},venta:{}};
+
+async function datos(){
+ if(REC)return;
  const [a,b]=await Promise.all([fetch(BASE+'items.json').then(r=>r.json()),fetch(BASE+'formatted/items.json').then(r=>r.json())]);
  const m={};(function ver(o){if(!o||typeof o!=='object')return;if(o['@uniquename']&&o.craftingrequirements)m[o['@uniquename']]=o;Object.values(o).forEach(ver)})(a);
- NOM={};b.forEach(x=>{if(x.LocalizedNames)NOM[x.UniqueName]=x.LocalizedNames['ES-ES']||x.LocalizedNames['EN-US']});REC=m}
+ NOM={};b.forEach(x=>{if(x.LocalizedNames)NOM[x.UniqueName]=x.LocalizedNames['ES-ES']||x.LocalizedNames['EN-US']});
+ REC=m;
+}
 const pid=n=>{const m=n.match(/_LEVEL(\d)$/);return m?n+'@'+m[1]:n},nom=i=>NOM[i]||i;
-$('go').onclick=async()=>{const b=$('go');b.disabled=true;$('out').innerHTML='';
- try{$('st').textContent='Cargando recetas…';await datos();
-  const t=+$('tier').value,e=+$('ench').value,re=new RegExp($('cat').value),list=[];
-  for(const k in REC){if(!k.startsWith('T'+t+'_')||!re.test(k))continue;const o=REC[k];
-   const src=e?arr(o.enchantments&&o.enchantments.enchantment).find(x=>+x['@enchantmentlevel']===e):o;
-   const cr=src&&arr(src.craftingrequirements)[0];if(!cr||!cr.craftresource)continue;
-   list.push({id:k+(e?'@'+e:''),n:+cr['@amountcrafted']||1,fc:+cr['@craftingfocus']||0,res:arr(cr.craftresource).map(r=>({id:pid(r['@uniquename']),c:+r['@count'],ret:r['@maxreturnamount']!=='0'}))})}
-  if(!list.length){$('st').textContent='No hay recetas para esa combinación.';b.disabled=false;return}
-  const ids=[...new Set(list.flatMap(x=>[x.id,...x.res.map(r=>r.id)]))],d={};
-  for(let i=0;i<ids.length;i+=80){$('st').textContent=`Consultando precios ${i} de ${ids.length}…`;
-   const r=await fetch(`https://${$('srv').value}.albion-online-data.com/api/v2/stats/prices/${ids.slice(i,i+80).join(',')}?locations=${CITIES.join(',')}&qualities=1`);if(!r.ok)throw 0;(await r.json()).forEach(q=>(d[q.item_id]=d[q.item_id]||[]).push(q))}
-  const ok=(q,c)=>q[c]>0&&Date.now()-Date.parse(q[c+'_date']+'Z')<864e5;
-  const foco=$('uf').value==='1',bm=$('dest').value==='bm',tax=+$('pre').value+(bm?0:.025),campo=bm?'buy_price_max':'sell_price_min';
-  const bon=.18+ +$('bono').value+ +$('daily').value+(foco?.59:0),rr=bon/(1+bon);
-  const fce=30*Math.min(100,+$('mas').value)+280*Math.min(100,+$('esp').value),pool=Math.min(30000,+$('foco').value||0),out=[];let sin=0;
-  for(const x of list){
-   const v=(d[x.id]||[]).filter(q=>(q.city==='Black Market')===bm&&ok(q,campo)).sort((a,c)=>c[campo]-a[campo])[0];
-   const res=x.res.map(r=>({...r,p:(d[r.id]||[]).filter(q=>q.city!=='Black Market'&&ok(q,'sell_price_min')).sort((a,c)=>a.sell_price_min-c.sell_price_min)[0]}));
-   if(!v||res.some(r=>!r.p)){sin++;continue}
-   const mat=res.reduce((s,r)=>s+r.c*r.p.sell_price_min*(r.ret?1-rr:1),0);
-   const iv=res.reduce((s,r)=>{const m=r.id.match(/^T(\d)_(METALBAR|PLANKS|CLOTH|LEATHER)(?:_LEVEL(\d))?/);return s+(m?r.c*2**(+m[1]+ +(m[3]||0)):0)},0);
-   const costo=mat+iv*.1125*+$('fee').value/100,venta=v[campo]*x.n*(1-tax),g=venta-costo,fc=x.fc*.5**(fce/10000),n=foco&&fc?Math.floor(pool/fc):0;
-   if(g>0)out.push({x,v,res,g,costo,venta,fc,n,score:foco&&fc?g/fc:g/costo})}
-  out.sort((a,c)=>c.score-a.score);mejores=out.slice(0,10);
-  $('st').textContent=`${mejores.length?'Las mejores con precios de menos de 24 h.':'Nada rentable con precios recientes.'} ${sin} sin datos suficientes.`;
-  $('out').innerHTML=mejores.map((o,i)=>`<div class="c"><img src="https://render.albiononline.com/v1/item/${o.x.id}.png?size=96" alt=""><b>${esc(nom(o.x.id))} ${t}.${e}</b><br><b class="ok">+${f(o.g)} c/u</b> (${f(o.g/o.costo*100)}%)<br>Vende en ${o.v.city==='Black Market'?'Mercado negro':o.v.city} a ${f(o.v[campo])}<br><small>${o.res.map(r=>`${r.c} × ${esc(nom(r.id))}: ${r.p.city} a ${f(r.p.sell_price_min)}`).join('<br>')}</small>${o.n?`<br>Con tu foco: ${o.n} unidades = <b>${f(o.n*o.g)}</b>`:''}<button data-i="${i}">Guardar 1 en registro</button></div>`).join('')}
- catch(err){$('st').textContent='No se pudo descargar o consultar. Revisa la conexión y prueba en un minuto.'}b.disabled=false};
-$('out').onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b)return;const o=mejores[+b.dataset.i];
- try{const l=JSON.parse(localStorage.getItem('registro-v1')||'[]');l.push({id:Date.now(),tipo:'Crafteo',nombre:nom(o.x.id),cant:o.x.n,costo:Math.round(o.costo),venta:Math.round(o.venta)});localStorage.setItem('registro-v1',JSON.stringify(l));b.textContent='Guardado ✓';b.disabled=true}catch(e){b.textContent='No se pudo guardar'}};
+
+function construirRecetas(){
+ const t=+$('tier').value,e=+$('ench').value,re=new RegExp($('cat').value),list=[];
+ for(const k in REC){
+  if(!k.startsWith('T'+t+'_')||!re.test(k))continue;
+  const o=REC[k];
+  const src=e?arr(o.enchantments&&o.enchantments.enchantment).find(x=>+x['@enchantmentlevel']===e):o;
+  const cr=src&&arr(src.craftingrequirements)[0];
+  if(!cr||!cr.craftresource)continue;
+  list.push({
+   id:k+(e?'@'+e:''),
+   nombre:nom(k+(e?'@'+e:'')),
+   n:+cr['@amountcrafted']||1,
+   fc:+cr['@craftingfocus']||0,
+   res:arr(cr.craftresource).map(r=>({
+    id:pid(r['@uniquename']),
+    nombre:nom(pid(r['@uniquename'])),
+    c:+r['@count'],
+    ret:r['@maxreturnamount']!=='0'
+   }))
+  });
+ }
+ return list.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+}
+
+async function asegurarPrecios(ids,srv){
+ const faltan=ids.filter(id=>!preciosCache[srv]?.[id]);
+ if(!preciosCache[srv])preciosCache[srv]={};
+ for(let i=0;i<faltan.length;i+=80){
+  $('st').textContent=`Consultando precios ${i} de ${faltan.length}…`;
+  const r=await fetch(`https://${srv}.albion-online-data.com/api/v2/stats/prices/${faltan.slice(i,i+80).join(',')}?locations=${CITIES.join(',')}&qualities=1`);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const rows=await r.json();
+  for(const q of rows){
+   (preciosCache[srv][q.item_id]=preciosCache[srv][q.item_id]||[]).push(q);
+  }
+ }
+ return preciosCache[srv];
+}
+
+function evaluarReceta(x,d){
+ const ok=(q,c)=>q[c]>0&&(Date.now()-Date.parse(q[c+'_date']+'Z'))<864e5;
+ const foco=$('uf').value==='1',bm=$('dest').value==='bm';
+ const tax=+$('pre').value+(bm?0:.025),campo=bm?'buy_price_max':'sell_price_min';
+ const bon=.18+ +$('bono').value+ +$('daily').value+(foco?.59:0),rr=bon/(1+bon);
+ const fce=30*Math.min(100,+$('mas').value)+280*Math.min(100,+$('esp').value);
+ const pool=Math.min(30000,+$('foco').value||0);
+
+ const mejorVenta=(d[x.id]||[]).filter(q=>(q.city==='Black Market')===bm&&ok(q,campo)).sort((a,c)=>c[campo]-a[campo])[0];
+ const ventaManual=manualPrecios.venta[x.id];
+ const precioVentaUsado=ventaManual!=null?ventaManual:(mejorVenta?mejorVenta[campo]:0);
+ const origenVenta=ventaManual!=null?'Manual':(mejorVenta?(mejorVenta.city==='Black Market'?'Mercado negro':mejorVenta.city):'Sin precio (<24h)');
+
+ let sinDatos=false;
+ const resEvaluados=x.res.map(r=>{
+  const mejorMat=(d[r.id]||[]).filter(q=>q.city!=='Black Market'&&ok(q,'sell_price_min')).sort((a,c)=>a.sell_price_min-c.sell_price_min)[0];
+  const man=manualPrecios.recursos[r.id];
+  const precioUsado=man!=null?man:(mejorMat?mejorMat.sell_price_min:0);
+  if(man==null&&!mejorMat)sinDatos=true;
+  const retornoPct=r.ret?rr*100:0;
+  const netoPorTanda=r.c*(r.ret?(1-rr):1);
+  return {
+   ...r,
+   precioMercado:mejorMat?mejorMat.sell_price_min:0,
+   ciudadMercado:mejorMat?mejorMat.city:'—',
+   precioUsado,
+   esManual:man!=null,
+   retornoPct,
+   netoPorTanda,
+   costeRecurso:netoPorTanda*precioUsado
+  };
+ });
+
+ const mat=resEvaluados.reduce((s,r)=>s+r.costeRecurso,0);
+ const iv=x.res.reduce((s,r)=>{
+  const m=r.id.match(/^T(\d)_(METALBAR|PLANKS|CLOTH|LEATHER)(?:_LEVEL(\d))?/);
+  return s+(m?r.c*2**(+m[1]+ +(m[3]||0)):0);
+ },0);
+ const puesto=iv*.1125*(+$('fee').value||0)/100;
+ const costo=mat+puesto;
+ const ventaNeta=precioVentaUsado*x.n*(1-tax);
+ const g=ventaNeta-costo;
+ const fc=x.fc*.5**(fce/10000);
+ const n=foco&&fc>0?Math.floor(pool/fc):0;
+ const score=foco&&fc>0?g/fc:(costo>0?g/costo:g);
+
+ return {x,resEvaluados,precioVentaUsado,origenVenta,esVentaManual:ventaManual!=null,sinDatos,mat,puesto,costo,ventaNeta,g,fc,n,rr,score};
+}
+
+function renderPanelManual(objetos){
+ const modo=$('modo').value;
+ const box=$('manualBox');
+ if(!objetos.length){box.style.display='none';return;}
+ box.style.display='block';
+
+ const target=modo==='pick'?(objetos.find(o=>o.x.id===actualPickId)||objetos[0]):objetos[0];
+ if(!target)return;
+
+ $('manualVentaWrap').innerHTML=`
+  <div class="ing-grid">
+   <div><b>Venta unitaria (${esc(target.x.nombre)})</b><br><span class="mut">Mercado: ${target.origenVenta} (${f(target.precioVentaUsado)} Silver)</span></div>
+   <input type="number" min="0" step="any" data-venta-id="${esc(target.x.id)}" value="${manualPrecios.venta[target.x.id]??''}" placeholder="${Math.round(target.precioVentaUsado)||'Precio'}">
+   <button type="button" class="sec mini" data-clear-venta="${esc(target.x.id)}">Auto</button>
+  </div>`;
+
+ $('manualResWrap').innerHTML=target.resEvaluados.map(r=>`
+  <div class="ing-grid">
+   <div><b>${r.c} × ${esc(r.nombre)}</b><br><span class="mut">${r.esManual?'Precio manual activo':`Mercado: ${r.ciudadMercado} (${f(r.precioMercado)})`}${r.ret?' · con retorno':' · sin retorno'}</span></div>
+   <input type="number" min="0" step="any" data-res-id="${esc(r.id)}" value="${manualPrecios.recursos[r.id]??''}" placeholder="${Math.round(r.precioMercado)||'Precio'}">
+   <button type="button" class="sec mini" data-clear-res="${esc(r.id)}">Auto</button>
+  </div>`).join('');
+}
+
+function renderResultados(){
+ if(!ultimoListado.length)return;
+ const srv=$('srv').value,d=preciosCache[srv]||{};
+ const modo=$('modo').value;
+ const evaluados=ultimoListado.map(x=>evaluarReceta(x,d));
+
+ if(modo==='pick'){
+  if(!actualPickId||!evaluados.some(e=>e.x.id===actualPickId))actualPickId=evaluados[0].x.id;
+  $('itemSel').innerHTML=evaluados.map(e=>`<option value="${esc(e.x.id)}" ${e.x.id===actualPickId?'selected':''}>${esc(e.x.nombre)} (x${e.x.n})</option>`).join('');
+  const elegido=evaluados.find(e=>e.x.id===actualPickId)||evaluados[0];
+  renderPanelManual([elegido]);
+  $('out').innerHTML=tarjetaDetalle(elegido,0,true);
+  $('st').textContent=`Mostrando ${elegido.x.nombre} · Retorno efectivo: ${elegido.rr.toFixed(1)}%.`;
+  return;
+ }
+
+ const filtrados=evaluados.filter(e=>!e.sinDatos&&e.g>0).sort((a,b)=>b.score-a.score).slice(0,10);
+ const sin=evaluados.filter(e=>e.sinDatos).length;
+ renderPanelManual(filtrados);
+ $('st').textContent=`${filtrados.length?'Mejores opciones con precios recientes (<24 h) o manuales.':'No hay opciones rentables con los precios actuales.'} ${sin} sin datos automáticos.`;
+ $('out').innerHTML=filtrados.map((o,i)=>tarjetaDetalle(o,i,false)).join('');
+}
+
+function tarjetaDetalle(o,idx,detallada){
+ const pct=o.costo>0?(o.g/o.costo*100).toFixed(1):'0.0';
+ const lineasRes=o.resEvaluados.map(r=>`<div class="row"><span>${r.c} × ${esc(r.nombre)} ${r.esManual?'<span class="mut">(manual)</span>':`<span class="mut">(${esc(r.ciudadMercado)})</span>`}</span><b>${f(r.precioUsado)} c/u · neto ${r.netoPorTanda.toFixed(1)}</b></div>`).join('');
+ return `<div class="c">
+  <img src="https://render.albiononline.com/v1/item/${esc(o.x.id)}.png?size=96" alt="">
+  <b>${esc(o.x.nombre)}</b> <span class="mut">(rinde ${o.x.n} ud.)</span><br>
+  <span class="${o.g>=0?'ok':'bad'}"><b>${o.g>=0?'+':''}${f(o.g)} Silver</b> por tanda (${pct}% sobre coste)</span><br>
+  <span class="mut">Venta: ${f(o.precioVentaUsado)} c/u (${esc(o.origenVenta)}) · Retorno: ${o.rr.toFixed(1)}%</span>
+  ${detallada||true?`<div style="margin-top:8px">${lineasRes}</div>`:''}
+  <div class="row"><span>Materiales netos + puesto (${f(o.puesto)})</span><b>${f(o.costo)} Silver</b></div>
+  <div class="row"><span>Ingreso neto tras tasas</span><b>${f(o.ventaNeta)} Silver</b></div>
+  ${o.fc>0?`<div class="row"><span>Foco por tanda</span><b>${f(o.fc)} ${o.n?`(${o.n} tandas = ${f(o.n*o.g)} Silver)`:''}</b></div>`:''}
+  <button data-i="${idx}" data-id="${esc(o.x.id)}">Guardar tanda en registro</button>
+ </div>`;
+}
+
+$('modo').onchange=()=>{
+ $('wrapItem').style.display=$('modo').value==='pick'?'':'none';
+ renderResultados();
+};
+
+$('itemSel').onchange=()=>{
+ actualPickId=$('itemSel').value;
+ renderResultados();
+};
+
+$('go').onclick=async()=>{
+ const b=$('go');b.disabled=true;$('out').innerHTML='';
+ try{
+  $('st').textContent='Cargando recetas…';
+  await datos();
+  ultimoListado=construirRecetas();
+  if(!ultimoListado.length){
+   $('st').textContent='No hay recetas para esa categoría, tier y encantamiento.';
+   b.disabled=false;return;
+  }
+  const ids=[...new Set(ultimoListado.flatMap(x=>[x.id,...x.res.map(r=>r.id)]))];
+  await asegurarPrecios(ids,$('srv').value);
+  $('wrapItem').style.display=$('modo').value==='pick'?'':'none';
+  renderResultados();
+ }catch(err){
+  $('st').textContent='No se pudo descargar o consultar precios. Revisa la conexión y reintenta.';
+ }
+ b.disabled=false;
+};
+
+$('manualBox').addEventListener('input',ev=>{
+ const inp=ev.target;
+ if(inp.dataset.resId){
+  manualPrecios.recursos[inp.dataset.resId]=numOrNull(inp.value);
+  renderResultados();
+ }else if(inp.dataset.ventaId){
+  manualPrecios.venta[inp.dataset.ventaId]=numOrNull(inp.value);
+  renderResultados();
+ }
+});
+
+$('manualBox').addEventListener('click',ev=>{
+ const btn=ev.target.closest('button');
+ if(!btn)return;
+ if(btn.dataset.clearRes){delete manualPrecios.recursos[btn.dataset.clearRes];renderResultados();}
+ else if(btn.dataset.clearVenta){delete manualPrecios.venta[btn.dataset.clearVenta];renderResultados();}
+});
+
+$('btnLimpiarManual').onclick=()=>{
+ manualPrecios={recursos:{},venta:{}};
+ renderResultados();
+};
+
+$('out').onclick=ev=>{
+ const b=ev.target.closest('[data-i]');if(!b)return;
+ const srv=$('srv').value,d=preciosCache[srv]||{};
+ const x=ultimoListado.find(it=>it.id===b.dataset.id);if(!x)return;
+ const o=evaluarReceta(x,d);
+ try{
+  const l=JSON.parse(localStorage.getItem('registro-v1')||'[]');
+  l.push({id:Date.now(),tipo:'Crafteo',nombre:o.x.nombre,cant:o.x.n,costo:Math.round(o.costo),venta:Math.round(o.ventaNeta),ganancia:Math.round(o.g)});
+  localStorage.setItem('registro-v1',JSON.stringify(l));
+  b.textContent='Guardado ✓';b.disabled=true;
+ }catch(e){b.textContent='No se pudo guardar'}
+};
 </script></body></html>
