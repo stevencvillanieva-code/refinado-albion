@@ -4,7 +4,7 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0 auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom,0px));max-width:640px;background:#1a1915;color:#eee7d7;font:15px/1.45 system-ui}
+body{margin:0 auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom,0px));max-width:620px;background:#1a1915;color:#eee7d7;font:15px/1.45 system-ui}
 h1{font:22px Georgia,serif;color:#e1c47f;margin:0 0 12px}
 h2{font:16px Georgia,serif;color:#e1c47f;margin:14px 0 6px}
 input,select,button{box-sizing:border-box;width:100%;font-size:16px;padding:9px 10px;margin-top:4px;background:#24231e;color:#eee7d7;border:1px solid #665638;border-radius:6px}
@@ -14,15 +14,19 @@ label,small{color:#a9a08e;font-size:13px}
 label{display:flex;flex-direction:column}
 .c{background:#24231e;border:1px solid #5b503b;border-radius:8px;padding:12px;margin-top:10px}
 .ok{color:#7ddc9a}.bad{color:#ff8f7a}
-img{width:56px;height:56px;object-fit:contain;float:right;margin-left:10px;background:#1a1915;border:1px solid #4d422e;border-radius:6px}
+.item-icon{width:56px;height:56px;object-fit:contain;display:block;margin-bottom:6px;background:#1a1915;border:1px solid #4d422e;border-radius:6px}
+.pick-preview{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 10px;background:#1b1a16;border:1px solid #4d422e;border-radius:6px}
+.pick-preview img{width:52px;height:52px;object-fit:contain;background:#24231e;border:1px solid #5b503b;border-radius:5px;flex:none}
 button{font-weight:700;cursor:pointer;margin-top:10px;background:#2d2a22}
 button:hover{border-color:#e1c47f;background:#373329}
 button.sec{font-weight:500;font-size:13px;padding:7px 9px;margin-top:0;width:auto;background:#1d1c17}
 .res-line{display:grid;grid-template-columns:minmax(0,1fr) 105px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #383226;font-size:13px}
 .res-line:last-child{border-bottom:0}
 .res-line input{margin-top:0;padding:6px 8px;font-size:14px;text-align:right}
-.res-sum{margin-top:8px;padding-top:8px;border-top:1px solid #383226;font-size:13px;color:#d6ccb8}
-.res-sum div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.ing-lines{margin-top:6px;font-size:13px;line-height:1.5}
+.ing-lines div{padding:1px 0}
+.cost-box{margin-top:8px;padding-top:7px;border-top:1px solid #383226;font-size:13px;color:#d6ccb8}
+.cost-box div{padding:2px 0}
 @media(max-width:480px){.g{grid-template-columns:1fr}.res-line{grid-template-columns:minmax(0,1fr) 88px auto;gap:6px}}
 </style></head><body>
 <h1>¿Qué me conviene craftear?</h1>
@@ -37,11 +41,11 @@ button.sec{font-weight:500;font-size:13px;padding:7px 9px;margin-top:0;width:aut
     </label>
     <label>Categoría
       <select id="cat">
-        <option value="_ARMOR_CLOTH_|_HEAD_CLOTH_|_SHOES_CLOTH_">Equipo de tela</option>
-        <option value="_ARMOR_LEATHER_|_HEAD_LEATHER_|_SHOES_LEATHER_">Equipo de cuero</option>
-        <option value="_ARMOR_PLATE_|_HEAD_PLATE_|_SHOES_PLATE_">Equipo de placas</option>
-        <option value="^T\d_(MAIN|2H)_(?!TOOL)">Armas</option>
-        <option value="^T\d_(BAG|CAPE)">Bolsas y capas</option>
+        <option value="leather_all">Cuero (capuchas, chaquetas, zapatos)</option>
+        <option value="cloth_all">Tela (capuchas, túnicas, sandalias)</option>
+        <option value="plate_all">Placas (cascos, armaduras, botas)</option>
+        <option value="bag_cape">Bolsas y capas</option>
+        <option value="weapons">Armas</option>
       </select>
     </label>
     <label>Tier<select id="tier"><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
@@ -60,8 +64,9 @@ button.sec{font-weight:500;font-size:13px;padding:7px 9px;margin-top:0;width:aut
 
   <div id="wrapItem" style="display:none;margin-top:8px">
     <label>Objeto a revisar
-      <select id="itemSel"><option value="">Carga primero para ver la lista</option></select>
+      <select id="itemSel"><option value="">Pulsa "Buscar oportunidades" para cargar objetos</option></select>
     </label>
+    <div id="pickPreview" class="pick-preview" style="display:none"></div>
   </div>
 
   <button id="go">🔎 Buscar oportunidades</button>
@@ -82,9 +87,31 @@ const $=i=>document.getElementById(i),BASE='https://raw.githubusercontent.com/ao
 const CITIES=['Thetford','Fort Sterling','Lymhurst','Bridgewatch','Martlock','Caerleon','Brecilien','Black Market'];
 const arr=x=>x?[].concat(x):[],f=n=>Math.round(n).toLocaleString('es'),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const numOrNull=v=>{const s=String(v??'').trim().replace(',','.');if(!s)return null;const n=Number(s);return Number.isFinite(n)&&n>=0?n:null};
+const imgUrl=id=>`https://render.albiononline.com/v1/item/${encodeURIComponent(id)}.png?size=96`;
+const imgTag=(id,cls='item-icon')=>`<img class="${cls}" src="${imgUrl(id)}" alt="" loading="lazy" onerror="this.style.display='none'">`;
 
 let REC=null,NOM=null,cache={},listaRecetas=[],pickId='';
 let manual={res:{},venta:{}};
+
+function pasaCategoria(k,catKey,tier){
+ const prefix='T'+tier+'_';
+ if(!k.startsWith(prefix))return false;
+ if(/ARTEFACT|ROYAL|CRYSTAL|AVALON|FEY|CAPEITEM|BAG_INSIGHT|EVENT_|QUEST_|JOURNAL|TOKEN|MOUNT|FURNITURE|FOOD|POTION|FARM|LABORER/i.test(k))return false;
+ if(catKey==='leather_all')return /^T\d+_(HEAD|ARMOR|SHOES)_LEATHER_/.test(k);
+ if(catKey==='cloth_all')return /^T\d+_(HEAD|ARMOR|SHOES)_CLOTH_/.test(k);
+ if(catKey==='plate_all')return /^T\d+_(HEAD|ARMOR|SHOES)_PLATE_/.test(k);
+ if(catKey==='bag_cape')return /^T\d+_(BAG|CAPE)$/.test(k);
+ if(catKey==='weapons')return /^T\d+_(MAIN|2H)_(?!TOOL)/.test(k);
+ return false;
+}
+
+function esSinRetorno(id,nombre,maxRet){
+ if(maxRet==='0')return true;
+ if(/ARTEFACT|ARTIFACT|RUNE|SOUL|RELIC|SHARD|CRYSTAL|CAPEITEM|HEART|TOKEN/i.test(id))return true;
+ const n=String(nombre||'').toLowerCase();
+ if(/^(artefacto|runa|alma|reliquia|fragmento|cristal|corazón|corazon)\b/.test(n))return true;
+ return false;
+}
 
 async function datos(){
  if(REC)return;
@@ -96,9 +123,9 @@ async function datos(){
 const pid=n=>{const m=n.match(/_LEVEL(\d)$/);return m?n+'@'+m[1]:n},nom=i=>NOM[i]||i;
 
 function getRecetas(){
- const t=+$('tier').value,e=+$('ench').value,re=new RegExp($('cat').value),list=[];
+ const t=+$('tier').value,e=+$('ench').value,catKey=$('cat').value,list=[];
  for(const k in REC){
-  if(!k.startsWith('T'+t+'_')||!re.test(k))continue;
+  if(!pasaCategoria(k,catKey,t))continue;
   const o=REC[k];
   const src=e?arr(o.enchantments&&o.enchantments.enchantment).find(x=>+x['@enchantmentlevel']===e):o;
   const cr=src&&arr(src.craftingrequirements)[0];
@@ -108,7 +135,15 @@ function getRecetas(){
    id,nombre:nom(id),t,e,
    n:+cr['@amountcrafted']||1,
    fc:+cr['@craftingfocus']||0,
-   res:arr(cr.craftresource).map(r=>({id:pid(r['@uniquename']),c:+r['@count'],ret:r['@maxreturnamount']!=='0'}))
+   res:arr(cr.craftresource).map(r=>{
+    const rid=pid(r['@uniquename']);
+    const rnom=nom(rid);
+    return {
+     id:rid,
+     c:+r['@count'],
+     ret:!esSinRetorno(rid,rnom,r['@maxreturnamount'])
+    };
+   })
   });
  }
  return list.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
@@ -127,7 +162,7 @@ async function pedirPrecios(ids,srv){
 }
 
 function evalItem(x,d){
- const ok=(q,c)=>q[c]>0&&Date.now()-Date.parse(q[c+'_date']+'Z')<864e5;
+ const ok=(q,c)=>q[c]>0&&(Date.now()-Date.parse(q[c+'_date']+'Z'))<864e5;
  const foco=$('uf').value==='1',bm=$('dest').value==='bm';
  const tax=+$('pre').value+(bm?0:.025),campo=bm?'buy_price_max':'sell_price_min';
  const bon=.18+ +$('bono').value+ +$('daily').value+(foco?.59:0),rr=bon/(1+bon);
@@ -144,20 +179,29 @@ function evalItem(x,d){
   const rMan=manual.res[r.id];
   const pUsado=rMan!=null?rMan:(pAuto?pAuto.sell_price_min:0);
   if(rMan==null&&!pAuto)sin=true;
-  const neto=r.c*(r.ret?(1-rr):1);
-  return {...r,pAuto,pUsado,esMan:rMan!=null,ciudad:rMan!=null?'Manual':(pAuto?pAuto.city:'—'),neto};
+  const neto=r.ret?r.c*(1-rr):r.c;
+  const comprar=r.ret?Math.max(1,Math.ceil(neto)):r.c;
+  return {...r,pAuto,pUsado,esMan:rMan!=null,ciudad:rMan!=null?'Manual':(pAuto?pAuto.city:'—'),neto,comprar};
  });
 
  const mat=res.reduce((s,r)=>s+r.neto*r.pUsado,0);
  const iv=x.res.reduce((s,r)=>{const m=r.id.match(/^T(\d)_(METALBAR|PLANKS|CLOTH|LEATHER)(?:_LEVEL(\d))?/);return s+(m?r.c*2**(+m[1]+ +(m[3]||0)):0)},0);
  const puesto=iv*.1125*(+$('fee').value||0)/100;
  const costo=mat+puesto;
+ const costoUd=x.n>0?costo/x.n:costo;
  const venta=vPrecio*x.n*(1-tax);
  const g=venta-costo;
  const fc=x.fc*.5**(fce/10000);
  const n=foco&&fc?Math.floor(pool/fc):0;
  const score=foco&&fc?g/fc:(costo>0?g/costo:g);
- return {x,vPrecio,vCiudad,res,mat,puesto,costo,venta,g,fc,n,rr,sin,score};
+ return {x,vPrecio,vCiudad,res,mat,puesto,costo,costoUd,venta,g,fc,n,rr,sin,score,foco};
+}
+
+function pintarPickPreview(sel){
+ const box=$('pickPreview');
+ if(!sel){box.style.display='none';return;}
+ box.style.display='flex';
+ box.innerHTML=`${imgTag(sel.x.id,'')}<div style="min-width:0"><b>${esc(sel.x.nombre)} ${sel.x.t}.${sel.x.e}</b><br><small>Rinde ${sel.x.n} ud. · ${sel.res.map(r=>`${r.c} × ${esc(nom(r.id))}${r.ret?'':' (sin retorno)'}`).join(' + ')}</small></div>`;
 }
 
 function pintarManual(target){
@@ -178,23 +222,30 @@ function pintarManual(target){
 
 function cardHtml(o,i){
  const pct=o.costo>0?f(o.g/o.costo*100):'0';
+ const focoLine=o.foco
+  ?(o.fc>0
+   ?`<div>Tandas con tu foco: <b>${f(o.n)}</b> (${f(o.n*o.x.n)} uds. · ${f(o.fc)} foco/tanda) → ganancia <b class="${o.n*o.g>=0?'ok':'bad'}">${o.n*o.g>=0?'+':''}${f(o.n*o.g)}</b></div>`
+   :`<div>Tandas con tu foco: <small>sin foco base registrado para este objeto</small></div>`)
+  :(o.fc>0?`<div>Foco por tanda: <b>${f(o.fc)}</b></div>`:'');
+
  return `<div class="c">
-  <img src="https://render.albiononline.com/v1/item/${o.x.id}.png?size=96" alt="">
-  <b>${esc(o.x.nombre)} ${o.x.t}.${o.x.e}</b>${o.x.n>1?` <small>(×${o.x.n})</small>`:''}<br>
-  <b class="${o.g>=0?'ok':'bad'}">${o.g>=0?'+':''}${f(o.g)}</b> <small>(${pct}% sobre gasto)</small><br>
-  <small>Vende en <b>${esc(o.vCiudad)}</b> a ${f(o.vPrecio)} c/u · retorno ${f(o.rr*100)}%</small>
-  <div style="margin-top:6px"><small>${o.res.map(r=>`${r.c} × ${esc(nom(r.id))}: <b>${esc(r.ciudad)}</b> a ${f(r.pUsado)} c/u (neto ${r.neto.toFixed(1)})`).join('<br>')}</small></div>
-  <div class="res-sum">
-   <div><span>Materiales + puesto (${f(o.puesto)})</span><b>${f(o.costo)}</b></div>
-   <div><span>Recibes tras tasas</span><b>${f(o.venta)}</b></div>
-   ${o.n?`<div><span>Con tu foco (${o.n} tandas · ${f(o.fc)} c/u)</span><b class="ok">+${f(o.n*o.g)}</b></div>`:(o.fc?`<div><span>Foco por tanda</span><b>${f(o.fc)}</b></div>`:'')}
+  ${imgTag(o.x.id)}
+  <div><b>${esc(o.x.nombre)} ${o.x.t}.${o.x.e}: <span class="${o.g>=0?'ok':'bad'}">${o.g>=0?'+':''}${f(o.g)}</span> por tanda (${pct}%)</b></div>
+  <div>Vende en ${esc(o.vCiudad)} a ${f(o.vPrecio)}${o.x.n>1?` · rinde ${o.x.n} uds.`:''}</div>
+  <div class="ing-lines">
+   ${o.res.map(r=>`<div>Comprar <b>${f(r.comprar)}</b> ${esc(nom(r.id))}: <b>${esc(r.ciudad)}</b> a ${f(r.pUsado)} <small>(receta ${r.c}${r.ret?', neto '+r.neto.toFixed(1):', sin retorno'})</small></div>`).join('')}
+  </div>
+  <div class="cost-box">
+   <div>Coste real de producción: <b>${f(o.costo)}</b>${o.x.n>1?` (${f(o.costoUd)} c/u)`:''} <small>· puesto ${f(o.puesto)}</small></div>
+   <div>Ganancia estimada tras vender: <b class="${o.g>=0?'ok':'bad'}">${o.g>=0?'+':''}${f(o.g)}</b> <small>(recibes ${f(o.venta)} tras tasas)</small></div>
+   ${focoLine}
   </div>
   <button data-i="${i}" data-id="${esc(o.x.id)}">Guardar en registro</button>
  </div>`;
 }
 
 function render(){
- if(!listaRecetas.length)return;
+ if(!listaRecetas.length){pintarPickPreview(null);return;}
  const d=cache[$('srv').value]||{};
  const evals=listaRecetas.map(x=>evalItem(x,d));
 
@@ -202,12 +253,14 @@ function render(){
   if(!pickId||!evals.some(e=>e.x.id===pickId))pickId=evals[0].x.id;
   $('itemSel').innerHTML=evals.map(e=>`<option value="${esc(e.x.id)}" ${e.x.id===pickId?'selected':''}>${esc(e.x.nombre)} ${e.x.t}.${e.x.e}</option>`).join('');
   const sel=evals.find(e=>e.x.id===pickId)||evals[0];
+  pintarPickPreview(sel);
   pintarManual(sel);
   $('out').innerHTML=cardHtml(sel,0);
   $('st').textContent=`Mostrando ${sel.x.nombre} ${sel.x.t}.${sel.x.e}.`;
   return;
  }
 
+ pintarPickPreview(null);
  const top=evals.filter(e=>!e.sin&&e.g>0).sort((a,b)=>b.score-a.score).slice(0,10);
  const sin=evals.filter(e=>e.sin).length;
  pintarManual(top[0]||evals[0]);
