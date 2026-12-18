@@ -41,8 +41,9 @@ async function precios(){if(!cur)return;const i=cur,q=$('q').value,out=$('res');
   const min=Math.min(...CITIES.filter(c=>c!=='Black Market').map(c=>v(c,'sell_price_min')).filter(Boolean)),max=Math.max(...all('buy_price_max')),maxS=Math.max(...all('sell_price_min'));
   const cel=(c,f,b)=>`<td class="${v(c,f)&&v(c,f)===b?'best':''}">${v(c,f)?v(c,f).toLocaleString('es'):'—'}<br><small>${edad(row(c)[f+'_date'])}</small></td>`;
   out.innerHTML=`<h2>${icon(i.id)} ${esc(i.n)} ${tag(i.id)}</h2><table><tr><th>Ciudad</th><th>Orden de venta<br><small>más barata</small></th><th>Orden de compra<br><small>más alta</small></th></tr>${CITIES.map(c=>`<tr><td>${c==='Black Market'?'Mercado negro':c}</td>${cel(c,'sell_price_min',c==='Black Market'?-1:min)}${cel(c,'buy_price_max',max)}</tr>`).join('')}</table>
-  <p><small>Verde: dónde comprar más barato y dónde vender al instante más caro. Precio de venta más alto listado: ${maxS>0?maxS.toLocaleString('es'):'—'}. Los datos los suben jugadores; mira su antigüedad.</small></p>`}
- catch(e){out.innerHTML='<p>No se pudo consultar la API.</p>'}}
+  <div id="hv"></div><p><small>Verde: dónde comprar más barato y dónde vender al instante más caro. Precio de venta más alto listado: ${maxS>0?maxS.toLocaleString('es'):'—'}. Los datos los suben jugadores; mira su antigüedad.</small></p>`}
+ catch(e){out.innerHTML='<p>No se pudo consultar la API.</p>'}
+ hist([i.id]).then(H=>{if(i!==cur||!$('hv'))return;$('hv').innerHTML='<h2>Ventas por día</h2><small>Promedio de los últimos 7 días, según datos de la comunidad.</small>'+CITIES.map(c=>H[i.id]&&H[i.id][c]!==undefined?`<div>${c==='Black Market'?'Mercado negro':c}: <b>${H[i.id][c]<10?H[i.id][c].toFixed(1):Math.round(H[i.id][c])}</b> por día</div>`:'').join('')||'<small>Sin ventas registradas.</small>'})}
 $('s').onfocus=cargar;$('s').oninput=()=>{cargar();buscar()};$('q').onchange=precios;
 $('srv').onchange=()=>{try{localStorage.setItem('precios-srv',$('srv').value)}catch(e){}precios()};
 try{$('srv').value=localStorage.getItem('precios-srv')||'west'}catch(e){}
@@ -70,8 +71,9 @@ $('scan').onclick=async()=>{const b=$('scan');b.disabled=true;$('ops').innerHTML
    const g=sel[f]*(1-tax)-buy.sell_price_min;
    if(g>0)res.push({id,g,p:g/buy.sell_price_min*100,c:buy.sell_price_min,v:sel[f],de:buy.city,a:bm?'Mercado negro':sel.city,h1:edad(buy.sell_price_min_date),h2:edad(sel[f+'_date'])})}
   res.sort((a,b)=>b.g-a.g);const top=res.slice(0,20),nom=id=>(items.find(i=>i.id===id)||{n:id}).n+' '+tag(id),n=x=>Math.round(x).toLocaleString('es');
+  const H=await hist(top.map(o=>o.id));
   $('ost').textContent=res.length?`${res.length} con ganancia; muestro las ${top.length} mayores (después de impuestos).`:'Sin oportunidades con datos tan recientes. Prueba con más horas u otro tier.';
-  $('ops').innerHTML=top.map(o=>`<p>${icon(o.id)}<br><b>${esc(nom(o.id))}</b> <span class="best">+${n(o.g)} (${n(o.p)}%)</span><br>Compra en ${o.de}: ${n(o.c)} <small>${o.h1}</small><br>Vende en ${o.a}: ${n(o.v)} <small>${o.h2}</small>${cap?viaje(W[o.id.split('@')[0]],cap,o.g,o.c):''}${!bm&&o.p>150?'<br><small>⚠️ Margen muy alto: puede que nadie compre a ese precio.</small>':''}</p>`).join('')+(top.length?'<button id="copy">Copiar para analizar con Claude</button>':'');
+  $('ops').innerHTML=top.map(o=>`<p>${icon(o.id)}<br><b>${esc(nom(o.id))}</b> <span class="best">+${n(o.g)} (${n(o.p)}%)</span><br>Compra en ${o.de}: ${n(o.c)} <small>${o.h1}</small><br>Vende en ${o.a}: ${n(o.v)} <small>${o.h2}</small>${cap?viaje(W[o.id.split('@')[0]],cap,o.g,o.c):''}${ventas(H,o)}${!bm&&o.p>150?'<br><small>⚠️ Margen muy alto: puede que nadie compre a ese precio.</small>':''}</p>`).join('')+(top.length?'<button id="copy">Copiar para analizar con Claude</button>':'');
   if(top.length)$('copy').onclick=e=>navigator.clipboard.writeText('Analiza estas oportunidades de Albion (riesgo, demanda y cuál haría primero):\n'+top.map(o=>`${nom(o.id)}: comprar en ${o.de} ${n(o.c)} (${o.h1}), vender en ${o.a} ${n(o.v)} (${o.h2}), ganancia ${n(o.g)}`).join('\n')).then(()=>e.target.textContent='Copiado ✓',()=>e.target.textContent='No se pudo copiar')}
  catch(e){$('ost').textContent='No se pudo consultar. Espera un minuto e inténtalo otra vez.'}b.disabled=false};
 </script>
@@ -81,5 +83,11 @@ async function pesos(){if(PW)return PW;try{const r=await fetch('https://raw.gith
  (function ver(o){if(!o||typeof o!=='object')return;if(o['@uniquename']&&o['@weight'])m[o['@uniquename']]=+o['@weight'];Object.values(o).forEach(ver)})(await r.json());return PW=m}catch(e){return{}}}
 function viaje(w,cap,g,c){if(!w)return'<br><small>Peso no disponible</small>';const n=Math.floor(cap/w);
  return `<br>🐂 ${n} piezas por viaje (${w} kg c/u) · ganancia <b>${Math.round(n*g).toLocaleString('es')}</b><br><small>Inversión ${Math.round(n*c).toLocaleString('es')}. Supone que hay oferta y demanda para todas.</small>`}
+</script>
+<script>
+async function hist(ids){const H={};try{for(let k=0;k<ids.length;k+=40){const r=await fetch(`https://${$('srv').value}.albion-online-data.com/api/v2/stats/history/${ids.slice(k,k+40).join(',')}?locations=${CITIES.join(',')}&time-scale=24&qualities=1`);if(!r.ok)continue;
+ (await r.json()).forEach(x=>{if(x.quality&&x.quality!==1)return;const n=(x.data||[]).filter(d=>Date.parse(d.timestamp+'Z')>Date.now()-7*864e5).reduce((s,d)=>s+d.item_count,0);(H[x.item_id]=H[x.item_id]||{})[x.location]=n/7})}}catch(e){}return H}
+function ventas(H,o){const d=H[o.id]&&H[o.id][o.a==='Mercado negro'?'Black Market':o.a];if(d===undefined)return'<br><small>Ventas: sin datos</small>';
+ return d<1?`<br><small>⚠️ Ventas: ${d.toFixed(1)} por día en ${o.a}. Se mueve poco.</small>`:`<br><small>📈 Se venden ~${d<10?d.toFixed(1):Math.round(d)} por día en ${o.a}</small>`}
 </script>
 </body></html>
