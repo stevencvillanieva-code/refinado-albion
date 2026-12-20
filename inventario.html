@@ -158,6 +158,7 @@ td:first-child,th:first-child{text-align:left}
 input,select,textarea{font-size:16px!important}html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 </style>
 <link rel="stylesheet" href="estilo.css">
+<script src="nombres.js"></script>
 </head>
 <body data-p="inventario">
 <main>
@@ -237,15 +238,7 @@ input,select,textarea{font-size:16px!important}html{touch-action:manipulation;-w
 const INV_KEY = 'inventario-v1';
 const ISLAS_KEY = 'islas-v1';
 
-const RECURSOS_BASE = [
-  'dedalera elusiva',
-  'gordolobo de fuego',
-  'cardo dragon',
-  'milenrama demoniaca',
-  'calabaza',
-  'huevo de ganso',
-  'leche de vaca'
-];
+const RECURSOS_BASE = NOMBRES.catalogo;
 
 const ALIAS = {
   'gordolobo': 'gordolobo de fuego',
@@ -310,9 +303,7 @@ const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/
 })[char]);
 
 function normalizarRecurso(nombre) {
-  const limpio = String(nombre || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  if (!limpio) return '';
-  return ALIAS[limpio] || limpio;
+  return NOMBRES.recurso(nombre);
 }
 
 function hoyISO() {

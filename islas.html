@@ -178,6 +178,7 @@ td:first-child,th:first-child{text-align:left}
 input,select,textarea{font-size:16px!important}html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 </style>
 <link rel="stylesheet" href="estilo.css">
+<script src="nombres.js"></script>
 </head>
 <body data-p="islas">
 <main>
@@ -190,6 +191,7 @@ input,select,textarea{font-size:16px!important}html{touch-action:manipulation;-w
       <label>Nombre de la isla
         <input type="text" id="islaNombre" list="listaIslas" placeholder="Ej. lynhurt potasio2, lynhurt kibo">
         <datalist id="listaIslas"></datalist>
+        <div id="chipsIslas" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
       </label>
       <label>Cantidad de recursos de la isla
         <input type="text" inputmode="numeric" id="cantRecursos" value="2">
@@ -268,11 +270,17 @@ const CATALOGO = {
     'gordolobo de fuego',
     'cardo dragon',
     'milenrama demoniaca',
-    'calabaza'
+    'calabaza',
+    'bardana almenada',
+    'consuelda hojabrillante',
+    'agarico arcano'
   ],
   animal: [
     'huevo de ganso',
-    'leche de vaca'
+    'huevo de gallina',
+    'leche de vaca',
+    'leche de oveja',
+    'leche de cabra'
   ]
 };
 
@@ -318,9 +326,7 @@ const fmtInt = n => Math.round(n || 0).toLocaleString('es-ES', { maximumFraction
 const fmtDec = n => (Number.isFinite(n) ? n : 0).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 function normalizarRecurso(nombre) {
-  const limpio = String(nombre || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  if (!limpio) return '';
-  return ALIAS[limpio] || limpio;
+  return NOMBRES.recurso(nombre);
 }
 
 function hoyISO() {
@@ -523,8 +529,9 @@ function renderTodo() {
   const nombresIslas = [...new Set(state.registros.map(r => etiquetaIsla(r)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
   $('listaIslas').innerHTML = nombresIslas.map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
 
+  $('chipsIslas').innerHTML = nombresIslas.slice(0, 24).map(n => `<button type="button" class="sec chipIsla" style="margin:0;padding:6px 10px;font-size:12px" data-n="${n.replace(/"/g, '&quot;')}">${n}</button>`).join('');
   const ciudades = [...new Set(state.registros.map(r => (r.ciudad || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-  $('listaCiudades').innerHTML = ciudades.map(c => `<option value="${c.replace(/"/g, '&quot;')}"></option>`).join('');
+  $('listaCiudades').innerHTML = [...new Set([...NOMBRES.ciudades, ...ciudades])].map(c => `<option value="${c.replace(/"/g, '&quot;')}"></option>`).join('');
 
   const selIsla = $('fIsla').value;
   $('fIsla').innerHTML = '<option value="">Todas las islas</option>' + nombresIslas.map(i => `<option value="${i.replace(/"/g, '&quot;')}">${i}</option>`).join('');
@@ -715,9 +722,14 @@ function renderHistorial() {
   $('tablaHist').innerHTML = html;
 }
 
+$('chipsIslas').addEventListener('click', e => {
+  const b = e.target.closest('.chipIsla');
+  if (b) $('islaNombre').value = b.dataset.n;
+});
+
 $('formIsla').addEventListener('submit', e => {
   e.preventDefault();
-  const islaNombre = ($('islaNombre').value || '').trim();
+  const islaNombre = NOMBRES.isla($('islaNombre').value, state.registros.map(etiquetaIsla));
   if (!islaNombre) {
     $('msg').style.color = 'var(--bad)';
     $('msg').textContent = 'Escribe el nombre de la isla antes de guardar.';
@@ -738,7 +750,7 @@ $('formIsla').addEventListener('submit', e => {
 
   const fecha = $('fecha').value || hoyISO();
   const hora = $('hora').value || horaActual();
-  const ciudad = ($('ciudad').value || '').trim();
+  const ciudad = NOMBRES.ciudad($('ciudad').value);
 
   let gastoSum = 0;
   for (const d of recursosLeidos) {
