@@ -1,315 +1,190 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Crafteo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crafteo</title>
 <style>
-:root{color-scheme:dark}
+:root{color-scheme:dark;--g:#c5a15b;--g2:#e1c47f;--bg:#171714;--p:#24231e;--ln:#5b503b;--mu:#a9a08e}
 *{box-sizing:border-box}
-body{margin:0 auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom,0px));max-width:620px;background:#1a1915;color:#eee7d7;font:15px/1.45 system-ui}
-h1{font:22px Georgia,serif;color:#e1c47f;margin:0 0 12px}
-h2{font:16px Georgia,serif;color:#e1c47f;margin:14px 0 6px}
-input,select,button{box-sizing:border-box;width:100%;font-size:16px;padding:9px 10px;margin-top:4px;background:#24231e;color:#eee7d7;border:1px solid #665638;border-radius:6px}
-input:focus,select:focus{outline:none;border-color:#e1c47f}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
-label,small{color:#a9a08e;font-size:13px}
-label{display:flex;flex-direction:column}
-.c{background:#24231e;border:1px solid #5b503b;border-radius:8px;padding:12px;margin-top:10px}
+body{margin:0 auto;padding:16px 14px calc(34px + env(safe-area-inset-bottom,0px));max-width:620px;background:var(--bg);color:#eee7d7;font:15px/1.45 system-ui}
+h1{font:700 21px Georgia,serif;color:var(--g2);margin:0 0 4px}
+small,.mu{color:var(--mu);font-size:12.5px}
+.lb{display:block;margin:18px 0 7px;color:var(--g);font:700 12px system-ui;letter-spacing:2px;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:0 0 auto;min-width:52px;padding:11px 14px;border:0;border-radius:10px;background:#2a251e;color:var(--mu);font:700 14px system-ui;cursor:pointer}
+.chip.on{background:linear-gradient(#d2ac5f,#b08a36);color:#1a1409}
+.two .chip{flex:1;padding:13px 8px}
+input,select{width:100%;font-size:16px;padding:11px 12px;background:#1a1915;color:#eee7d7;border:1px solid var(--ln);border-radius:12px}
+input:focus,select:focus{outline:none;border-color:var(--g2)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sec{width:auto;padding:8px 12px;border:1px solid var(--ln);border-radius:9px;background:#1d1c17;color:#d6ccb8;font:600 13px system-ui;cursor:pointer}
+#pw{position:relative}
+#lst{position:absolute;left:0;right:0;top:100%;z-index:5;max-height:300px;overflow:auto;margin-top:4px;background:#201e18;border:1px solid var(--ln);border-radius:12px;box-shadow:0 8px 24px #000a}
+.r2{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #383226;cursor:pointer}
+.r2:last-child{border:0}.r2:active{background:#302b20}
+.ic{width:40px;height:40px;flex:none;object-fit:contain;background:#1a1915;border:1px solid #4d422e;border-radius:6px}
+.prev{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 10px;background:#1b1a16;border:1px solid #4d422e;border-radius:10px}
+.prev img{width:56px;height:56px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:13px;border:1px solid var(--ln);border-radius:12px;margin-top:12px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin:0;padding:0}
+details{margin-top:14px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px}summary{cursor:pointer;color:var(--g2);font-weight:600}
+.c{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:13px;margin-top:12px}
 .ok{color:#7ddc9a}.bad{color:#ff8f7a}
-.item-icon{width:56px;height:56px;object-fit:contain;display:block;margin-bottom:6px;background:#1a1915;border:1px solid #4d422e;border-radius:6px}
-.pick-preview{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 10px;background:#1b1a16;border:1px solid #4d422e;border-radius:6px}
-.pick-preview img{width:52px;height:52px;object-fit:contain;background:#24231e;border:1px solid #5b503b;border-radius:5px;flex:none}
-button{font-weight:700;cursor:pointer;margin-top:10px;background:#2d2a22}
-button:hover{border-color:#e1c47f;background:#373329}
-button.sec{font-weight:500;font-size:13px;padding:7px 9px;margin-top:0;width:auto;background:#1d1c17}
-.res-line{display:grid;grid-template-columns:minmax(0,1fr) 105px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #383226;font-size:13px}
-.res-line:last-child{border-bottom:0}
-.res-line input{margin-top:0;padding:6px 8px;font-size:14px;text-align:right}
-.ing-lines{margin-top:6px;font-size:13px;line-height:1.5}
-.ing-lines div{padding:1px 0}
-.cost-box{margin-top:8px;padding-top:7px;border-top:1px solid #383226;font-size:13px;color:#d6ccb8}
-.cost-box div{padding:2px 0}
-@media(max-width:480px){.g{grid-template-columns:1fr}.res-line{grid-template-columns:minmax(0,1fr) 88px auto;gap:6px}}
+.ln{display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #383226;font-size:13px}
+.ln input{padding:7px 8px;font-size:14px;text-align:right;border-radius:8px}
+.box{margin-top:9px;padding-top:8px;border-top:1px solid #383226;font-size:13.5px}.box div{padding:2px 0}
+.save{width:100%;margin-top:12px;padding:12px;border:1px solid var(--ln);border-radius:10px;background:#2d2a22;color:#eee7d7;font:700 14px system-ui}
 </style></head><body>
-<h1>¿Qué me conviene craftear?</h1>
-
-<div class="c">
-  <div class="g">
-    <label>Modo
-      <select id="modo">
-        <option value="top">Mejores oportunidades</option>
-        <option value="pick">Elegir objeto</option>
-      </select>
-    </label>
-    <label>Categoría
-      <select id="cat">
-        <option value="leather_all">Cuero (capuchas, chaquetas, zapatos)</option>
-        <option value="cloth_all">Tela (capuchas, túnicas, sandalias)</option>
-        <option value="plate_all">Placas (cascos, armaduras, botas)</option>
-        <option value="bag_cape">Bolsas y capas</option>
-        <option value="weapons">Armas</option>
-      </select>
-    </label>
-    <label>Tier<select id="tier"><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-    <label>Encantamiento<select id="ench"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
-    <label>Vender en<select id="dest"><option value="bm">Mercado negro</option><option value="city">Orden en ciudad</option></select></label>
-    <label>Ciudad de crafteo<select id="bono"><option value="0.15">Con bono para el objeto</option><option value="0">Sin bono</option></select></label>
-    <label>Bono diario<select id="daily"><option value="0">Sin bono</option><option value="0.1">+10%</option><option value="0.2">+20%</option></select></label>
-    <label>Usar foco<select id="uf"><option value="0">No</option><option value="1">Sí</option></select></label>
-    <label>Foco disponible (máx. 30000)<input id="foco" type="number" value="10000"></label>
-    <label>Tu maestría (0–100)<input id="mas" type="number" value="0"></label>
-    <label>Tu espec del objeto (0–100)<input id="esp" type="number" value="0"></label>
-    <label>Puesto (100 nutrición)<input id="fee" type="number" value="500"></label>
-    <label>Cuenta<select id="pre"><option value="0.04">Premium</option><option value="0.08">Sin premium</option></select></label>
-    <label>Servidor<select id="srv"><option value="west">Américas</option><option value="europe">Europa</option><option value="east">Asia</option></select></label>
-  </div>
-
-  <div id="wrapItem" style="display:none;margin-top:8px">
-    <label>Objeto a revisar
-      <select id="itemSel"><option value="">Pulsa "Buscar oportunidades" para cargar objetos</option></select>
-    </label>
-    <div id="pickPreview" class="pick-preview" style="display:none"></div>
-  </div>
-
-  <button id="go">🔎 Buscar oportunidades</button>
-  <small id="st" style="display:block;margin-top:6px">La primera búsqueda descarga las recetas; usa wifi.</small>
+<h1>Crafteo · Equipo</h1><small id="st">Cargando recetas…</small>
+<div class="chips two" id="cv" style="margin-top:12px"></div>
+<div id="pickBlock">
+<span class="lb">Ítem a craftear</span>
+<div class="chips" id="cc"></div>
+<div id="pw" style="margin-top:8px"><input id="q" placeholder="🔍 Seleccionar ítem…" autocomplete="off"><div id="lst" hidden></div></div>
+<div id="prev"></div>
 </div>
-
-<div id="manualBox" class="c" style="display:none">
-  <h2 style="margin:0 0 4px">Precios manuales (opcional)</h2>
-  <small style="display:block;margin-bottom:8px">Déjalo en blanco para usar el precio de mercado. Escribe un valor para calcular con tu precio.</small>
-  <div id="manualRows"></div>
-  <button type="button" class="sec" id="btnLimpiarManual" style="margin-top:8px">Volver a precios automáticos</button>
-</div>
-
+<span class="lb">Tier</span><div class="chips" id="ct"></div>
+<span class="lb">Encantamiento</span><div class="chips" id="ce"></div>
+<span class="lb">¿Usas foco?</span><div class="chips two" id="cf"></div>
+<span class="lb">% de retorno de recursos</span>
+<div class="row"><input id="rr" type="number" step="0.1" min="0" max="95" style="width:110px"><small>% (auto; editable si tu día/lugar varía)</small><button class="sec" id="rrA">Auto</button></div>
+<span class="lb">Bono de ciudad (+15 si es la de tu ítem)</span><div class="chips" id="cb"></div>
+<span class="lb">Bono diario de producción</span><div class="chips" id="cd"></div>
+<span class="lb">Impuesto del market</span><div class="chips two" id="cp"></div>
+<span class="lb">Vender en</span><div class="chips two" id="cs"></div>
+<span class="lb">Modo de cálculo</span><div class="chips two" id="cm"></div>
+<span class="lb" id="lc">Cantidad a craftear</span><input id="cant" type="number" min="1" value="10"><div id="have"></div>
+<span class="lb">Puesto y comida</span>
+<div class="g2"><label><small>Tarifa del puesto (plata por 100 nutrición)</small><input id="fee" type="number" min="0" value="500"></label>
+<label><small>Servidor</small><select id="srv"><option value="west">Américas</option><option value="europe">Europa</option><option value="east">Asia</option></select></label></div>
+<label id="fsw" style="display:block;margin-top:10px"><small>Comida del puesto</small><select id="food"></select></label>
+<div class="g2" style="margin-top:10px"><label><small>Nutrición por comida</small><input id="fnut" type="number" min="0" step="any"></label>
+<label><small>Precio por comida (vacío = mercado)</small><input id="fprice" type="number" min="0" step="any"></label></div>
+<label class="chk"><input type="checkbox" id="fav"><span><b>Es la comida favorita del puesto</b><br><small>Da el doble de nutrición (2×).</small></span></label>
+<label class="chk"><input type="checkbox" id="own"><span><b>Yo pongo la comida</b><br><small>Suma su costo a la rentabilidad.</small></span></label>
+<details><summary>Foco y especialización</summary>
+<div class="g2" style="margin-top:8px"><label><small>Foco disponible (máx. 30000)</small><input id="pool" type="number" value="10000"></label>
+<label><small>Tu maestría (0–100)</small><input id="mas" type="number" value="0"></label>
+<label><small>Espec. del ítem (0–100)</small><input id="esp" type="number" value="0"></label></div></details>
+<label class="chk"><input type="checkbox" id="risk"><span><b>Mostrar datos de Caerleon y Brecilien</b><br><small>Ciudades más riesgosas de alcanzar. Desactivadas por defecto.</small></span></label>
 <div id="out"></div>
-
 <script>
 const $=i=>document.getElementById(i),BASE='https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/';
-const CITIES=['Thetford','Fort Sterling','Lymhurst','Bridgewatch','Martlock','Caerleon','Brecilien','Black Market'];
-const arr=x=>x?[].concat(x):[],f=n=>Math.round(n).toLocaleString('es'),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const numOrNull=v=>{const s=String(v??'').trim().replace(',','.');if(!s)return null;const n=Number(s);return Number.isFinite(n)&&n>=0?n:null};
-const imgUrl=id=>`https://render.albiononline.com/v1/item/${encodeURIComponent(id)}.png?size=96`;
-const imgTag=(id,cls='item-icon')=>`<img class="${cls}" src="${imgUrl(id)}" alt="" loading="lazy" onerror="this.style.display='none'">`;
-
-let REC=null,NOM=null,cache={},listaRecetas=[],pickId='';
-let manual={res:{},venta:{}};
-
-function pasaCategoria(k,catKey,tier){
- const prefix='T'+tier+'_';
- if(!k.startsWith(prefix))return false;
- if(/ARTEFACT|ROYAL|CRYSTAL|AVALON|FEY|CAPEITEM|BAG_INSIGHT|EVENT_|QUEST_|JOURNAL|TOKEN|MOUNT|FURNITURE|FOOD|POTION|FARM|LABORER/i.test(k))return false;
- if(catKey==='leather_all')return /^T\d+_(HEAD|ARMOR|SHOES)_LEATHER_/.test(k);
- if(catKey==='cloth_all')return /^T\d+_(HEAD|ARMOR|SHOES)_CLOTH_/.test(k);
- if(catKey==='plate_all')return /^T\d+_(HEAD|ARMOR|SHOES)_PLATE_/.test(k);
- if(catKey==='bag_cape')return /^T\d+_(BAG|CAPE)$/.test(k);
- if(catKey==='weapons')return /^T\d+_(MAIN|2H)_(?!TOOL)/.test(k);
- return false;
-}
-
-function esSinRetorno(id,nombre,maxRet){
- if(maxRet==='0')return true;
- if(/ARTEFACT|ARTIFACT|RUNE|SOUL|RELIC|SHARD|CRYSTAL|CAPEITEM|HEART|TOKEN/i.test(id))return true;
- const n=String(nombre||'').toLowerCase();
- if(/^(artefacto|runa|alma|reliquia|fragmento|cristal|corazón|corazon)\b/.test(n))return true;
- return false;
-}
-
-async function datos(){
- if(REC)return;
- const [a,b]=await Promise.all([fetch(BASE+'items.json').then(r=>r.json()),fetch(BASE+'formatted/items.json').then(r=>r.json())]);
- const m={};(function ver(o){if(!o||typeof o!=='object')return;if(o['@uniquename']&&o.craftingrequirements)m[o['@uniquename']]=o;Object.values(o).forEach(ver)})(a);
- NOM={};b.forEach(x=>{if(x.LocalizedNames)NOM[x.UniqueName]=x.LocalizedNames['ES-ES']||x.LocalizedNames['EN-US']});
- REC=m;
-}
-const pid=n=>{const m=n.match(/_LEVEL(\d)$/);return m?n+'@'+m[1]:n},nom=i=>NOM[i]||i;
-
-function getRecetas(){
- const t=+$('tier').value,e=+$('ench').value,catKey=$('cat').value,list=[];
- for(const k in REC){
-  if(!pasaCategoria(k,catKey,t))continue;
-  const o=REC[k];
-  const src=e?arr(o.enchantments&&o.enchantments.enchantment).find(x=>+x['@enchantmentlevel']===e):o;
-  const cr=src&&arr(src.craftingrequirements)[0];
-  if(!cr||!cr.craftresource)continue;
-  const id=k+(e?'@'+e:'');
-  list.push({
-   id,nombre:nom(id),t,e,
-   n:+cr['@amountcrafted']||1,
-   fc:+cr['@craftingfocus']||0,
-   res:arr(cr.craftresource).map(r=>{
-    const rid=pid(r['@uniquename']);
-    const rnom=nom(rid);
-    return {
-     id:rid,
-     c:+r['@count'],
-     ret:!esSinRetorno(rid,rnom,r['@maxreturnamount'])
-    };
-   })
-  });
- }
- return list.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
-}
-
-async function pedirPrecios(ids,srv){
- if(!cache[srv])cache[srv]={};
- const faltan=ids.filter(id=>!cache[srv][id]);
- for(let i=0;i<faltan.length;i+=80){
-  $('st').textContent=`Consultando precios ${i} de ${faltan.length}…`;
-  const r=await fetch(`https://${srv}.albion-online-data.com/api/v2/stats/prices/${faltan.slice(i,i+80).join(',')}?locations=${CITIES.join(',')}&qualities=1`);
-  if(!r.ok)throw 0;
-  (await r.json()).forEach(q=>(cache[srv][q.item_id]=cache[srv][q.item_id]||[]).push(q));
- }
- return cache[srv];
-}
-
-function evalItem(x,d){
- const ok=(q,c)=>q[c]>0&&(Date.now()-Date.parse(q[c+'_date']+'Z'))<864e5;
- const foco=$('uf').value==='1',bm=$('dest').value==='bm';
- const tax=+$('pre').value+(bm?0:.025),campo=bm?'buy_price_max':'sell_price_min';
- const bon=.18+ +$('bono').value+ +$('daily').value+(foco?.59:0),rr=bon/(1+bon);
- const fce=30*Math.min(100,+$('mas').value)+280*Math.min(100,+$('esp').value),pool=Math.min(30000,+$('foco').value||0);
-
- const vAuto=(d[x.id]||[]).filter(q=>(q.city==='Black Market')===bm&&ok(q,campo)).sort((a,c)=>c[campo]-a[campo])[0];
- const vMan=manual.venta[x.id];
- const vPrecio=vMan!=null?vMan:(vAuto?vAuto[campo]:0);
- const vCiudad=vMan!=null?'Manual':(vAuto?(vAuto.city==='Black Market'?'Mercado negro':vAuto.city):'—');
-
- let sin=false;
- const res=x.res.map(r=>{
-  const pAuto=(d[r.id]||[]).filter(q=>q.city!=='Black Market'&&ok(q,'sell_price_min')).sort((a,c)=>a.sell_price_min-c.sell_price_min)[0];
-  const rMan=manual.res[r.id];
-  const pUsado=rMan!=null?rMan:(pAuto?pAuto.sell_price_min:0);
-  if(rMan==null&&!pAuto)sin=true;
-  const neto=r.ret?r.c*(1-rr):r.c;
-  const comprar=r.ret?Math.max(1,Math.ceil(neto)):r.c;
-  return {...r,pAuto,pUsado,esMan:rMan!=null,ciudad:rMan!=null?'Manual':(pAuto?pAuto.city:'—'),neto,comprar};
- });
-
- const mat=res.reduce((s,r)=>s+r.neto*r.pUsado,0);
- const iv=x.res.reduce((s,r)=>{const m=r.id.match(/^T(\d)_(METALBAR|PLANKS|CLOTH|LEATHER)(?:_LEVEL(\d))?/);return s+(m?r.c*2**(+m[1]+ +(m[3]||0)):0)},0);
- const puesto=iv*.1125*(+$('fee').value||0)/100;
- const costo=mat+puesto;
- const costoUd=x.n>0?costo/x.n:costo;
- const venta=vPrecio*x.n*(1-tax);
- const g=venta-costo;
- const fc=x.fc*.5**(fce/10000);
- const n=foco&&fc?Math.floor(pool/fc):0;
- const score=foco&&fc?g/fc:(costo>0?g/costo:g);
- return {x,vPrecio,vCiudad,res,mat,puesto,costo,costoUd,venta,g,fc,n,rr,sin,score,foco};
-}
-
-function pintarPickPreview(sel){
- const box=$('pickPreview');
- if(!sel){box.style.display='none';return;}
- box.style.display='flex';
- box.innerHTML=`${imgTag(sel.x.id,'')}<div style="min-width:0"><b>${esc(sel.x.nombre)} ${sel.x.t}.${sel.x.e}</b><br><small>Rinde ${sel.x.n} ud. · ${sel.res.map(r=>`${r.c} × ${esc(nom(r.id))}${r.ret?'':' (sin retorno)'}`).join(' + ')}</small></div>`;
-}
-
-function pintarManual(target){
- if(!target){$('manualBox').style.display='none';return;}
- $('manualBox').style.display='block';
- $('manualRows').innerHTML=`
-  <div class="res-line">
-   <div><b>Venta (${esc(target.x.nombre)})</b><br><small>Actual: ${target.vCiudad} · ${f(target.vPrecio)}</small></div>
-   <input type="number" min="0" step="any" data-v-id="${esc(target.x.id)}" value="${manual.venta[target.x.id]??''}" placeholder="${Math.round(target.vPrecio)||'Venta'}">
-   <button type="button" class="sec" data-clr-v="${esc(target.x.id)}">Auto</button>
-  </div>`+target.res.map(r=>`
-  <div class="res-line">
-   <div><b>${r.c} × ${esc(nom(r.id))}</b><br><small>${r.ciudad} · ${r.ret?`retorno ${f(r.rr*100)}%`:'sin retorno'}</small></div>
-   <input type="number" min="0" step="any" data-r-id="${esc(r.id)}" value="${manual.res[r.id]??''}" placeholder="${Math.round(r.pUsado)||'Precio'}">
-   <button type="button" class="sec" data-clr-r="${esc(r.id)}">Auto</button>
-  </div>`).join('');
-}
-
-function cardHtml(o,i){
- const pct=o.costo>0?f(o.g/o.costo*100):'0';
- const focoLine=o.foco
-  ?(o.fc>0
-   ?`<div>Tandas con tu foco: <b>${f(o.n)}</b> (${f(o.n*o.x.n)} uds. · ${f(o.fc)} foco/tanda) → ganancia <b class="${o.n*o.g>=0?'ok':'bad'}">${o.n*o.g>=0?'+':''}${f(o.n*o.g)}</b></div>`
-   :`<div>Tandas con tu foco: <small>sin foco base registrado para este objeto</small></div>`)
-  :(o.fc>0?`<div>Foco por tanda: <b>${f(o.fc)}</b></div>`:'');
-
- return `<div class="c">
-  ${imgTag(o.x.id)}
-  <div><b>${esc(o.x.nombre)} ${o.x.t}.${o.x.e}: <span class="${o.g>=0?'ok':'bad'}">${o.g>=0?'+':''}${f(o.g)}</span> por tanda (${pct}%)</b></div>
-  <div>Vende en ${esc(o.vCiudad)} a ${f(o.vPrecio)}${o.x.n>1?` · rinde ${o.x.n} uds.`:''}</div>
-  <div class="ing-lines">
-   ${o.res.map(r=>`<div>Comprar <b>${f(r.comprar)}</b> ${esc(nom(r.id))}: <b>${esc(r.ciudad)}</b> a ${f(r.pUsado)} <small>(receta ${r.c}${r.ret?', neto '+r.neto.toFixed(1):', sin retorno'})</small></div>`).join('')}
-  </div>
-  <div class="cost-box">
-   <div>Coste real de producción: <b>${f(o.costo)}</b>${o.x.n>1?` (${f(o.costoUd)} c/u)`:''} <small>· puesto ${f(o.puesto)}</small></div>
-   <div>Ganancia estimada tras vender: <b class="${o.g>=0?'ok':'bad'}">${o.g>=0?'+':''}${f(o.g)}</b> <small>(recibes ${f(o.venta)} tras tasas)</small></div>
-   ${focoLine}
-  </div>
-  <button data-i="${i}" data-id="${esc(o.x.id)}">Guardar en registro</button>
- </div>`;
-}
-
-function render(){
- if(!listaRecetas.length){pintarPickPreview(null);return;}
- const d=cache[$('srv').value]||{};
- const evals=listaRecetas.map(x=>evalItem(x,d));
-
- if($('modo').value==='pick'){
-  if(!pickId||!evals.some(e=>e.x.id===pickId))pickId=evals[0].x.id;
-  $('itemSel').innerHTML=evals.map(e=>`<option value="${esc(e.x.id)}" ${e.x.id===pickId?'selected':''}>${esc(e.x.nombre)} ${e.x.t}.${e.x.e}</option>`).join('');
-  const sel=evals.find(e=>e.x.id===pickId)||evals[0];
-  pintarPickPreview(sel);
-  pintarManual(sel);
-  $('out').innerHTML=cardHtml(sel,0);
-  $('st').textContent=`Mostrando ${sel.x.nombre} ${sel.x.t}.${sel.x.e}.`;
-  return;
- }
-
- pintarPickPreview(null);
- const top=evals.filter(e=>!e.sin&&e.g>0).sort((a,b)=>b.score-a.score).slice(0,10);
- const sin=evals.filter(e=>e.sin).length;
- pintarManual(top[0]||evals[0]);
- $('st').textContent=`${top.length?'Las mejores con precios de menos de 24 h.':'Nada rentable con precios recientes.'} ${sin} sin datos suficientes.`;
- $('out').innerHTML=top.map((o,i)=>cardHtml(o,i)).join('');
-}
-
-$('modo').onchange=()=>{
- $('wrapItem').style.display=$('modo').value==='pick'?'':'none';
- render();
-};
-$('itemSel').onchange=()=>{pickId=$('itemSel').value;render()};
-
-$('go').onclick=async()=>{
- const b=$('go');b.disabled=true;$('out').innerHTML='';
- try{
-  $('st').textContent='Cargando recetas…';
-  await datos();
-  listaRecetas=getRecetas();
-  if(!listaRecetas.length){$('st').textContent='No hay recetas para esa combinación.';b.disabled=false;return}
-  const ids=[...new Set(listaRecetas.flatMap(x=>[x.id,...x.res.map(r=>r.id)]))];
-  await pedirPrecios(ids,$('srv').value);
-  $('wrapItem').style.display=$('modo').value==='pick'?'':'none';
-  render();
- }catch(e){$('st').textContent='No se pudo descargar o consultar. Revisa la conexión y prueba en un minuto.'}
- b.disabled=false;
-};
-
-$('manualRows').addEventListener('input',ev=>{
- const t=ev.target;
- if(t.dataset.rId){manual.res[t.dataset.rId]=numOrNull(t.value);render()}
- else if(t.dataset.vId){manual.venta[t.dataset.vId]=numOrNull(t.value);render()}
-});
-$('manualRows').addEventListener('click',ev=>{
- const btn=ev.target.closest('button');if(!btn)return;
- if(btn.dataset.clrR){delete manual.res[btn.dataset.clrR];render()}
- else if(btn.dataset.clrV){delete manual.venta[btn.dataset.clrV];render()}
-});
-$('btnLimpiarManual').onclick=()=>{manual={res:{},venta:{}};render()};
-
-$('out').onclick=ev=>{
- const b=ev.target.closest('[data-i]');if(!b)return;
- const x=listaRecetas.find(it=>it.id===b.dataset.id);if(!x)return;
- const o=evalItem(x,cache[$('srv').value]||{});
- try{
-  const l=JSON.parse(localStorage.getItem('registro-v1')||'[]');
-  l.push({id:Date.now(),tipo:'Crafteo',nombre:o.x.nombre,cant:o.x.n,costo:Math.round(o.costo),venta:Math.round(o.venta)});
-  localStorage.setItem('registro-v1',JSON.stringify(l));
-  b.textContent='Guardado ✓';b.disabled=true;
- }catch(e){b.textContent='No se pudo guardar'}
-};
+const ALL=['Thetford','Fort Sterling','Lymhurst','Bridgewatch','Martlock'],RISK=['Caerleon','Brecilien'],FETCH=[...ALL,...RISK,'Black Market'];
+const arr=x=>x?[].concat(x):[],f=n=>Math.round(n).toLocaleString('es'),f1=n=>n.toLocaleString('es',{maximumFractionDigits:1}),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>{const s=String(v??'').trim().replace(',','.');if(!s)return null;const n=Number(s);return Number.isFinite(n)&&n>=0?n:null};
+const imgUrl=(id,s)=>`https://render.albiononline.com/v1/item/${encodeURIComponent(id)}.png?size=${s}`;
+const imgTag=(id,cls,s=64)=>`<img class="${cls}" src="${imgUrl(id,s)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+let REC=null,NOM=null,FOOD={},cache={},manual={res:{},venta:{}},tok=0,haveKey='';
+const S={view:'pick',cat:'leather_all',t:4,e:0,foco:0,city:15,daily:0,prem:.08,sell:'bm',mode:'A',cant:10,base:null,rrOver:null,risk:0,own:0,fav:0,food:'',fnut:null,fprice:null,fee:500,srv:'west',mas:0,esp:0,pool:10000,have:{},q:''};
+const PK=['city','prem','sell','risk','own','fav','food','fnut','fprice','fee','srv','mas','esp','pool'];
+try{Object.assign(S,JSON.parse(localStorage.getItem('crafteo-v2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('crafteo-v2',JSON.stringify(Object.fromEntries(PK.map(k=>[k,S[k]]))))}catch(e){}};
+function chips(id,opts,key,cb){const el=$(id);const d=()=>{el.innerHTML=opts.map(([v,l])=>`<button type="button" class="chip${S[key]===v?' on':''}" data-v="${v}">${l}</button>`).join('')};d();el.onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;const raw=b.dataset.v;S[key]=typeof opts[0][0]==='number'?+raw:raw;d();cb&&cb(key)}}
+function pasaCategoria(k,c,t){if(!k.startsWith('T'+t+'_'))return false;
+if(/ARTEFACT|ROYAL|CRYSTAL|AVALON|FEY|CAPEITEM|BAG_INSIGHT|EVENT_|QUEST_|JOURNAL|TOKEN|MOUNT|FURNITURE|FOOD|POTION|FARM|LABORER/i.test(k))return false;
+if(c==='leather_all')return /^T\d+_(HEAD|ARMOR|SHOES)_LEATHER_/.test(k);if(c==='cloth_all')return /^T\d+_(HEAD|ARMOR|SHOES)_CLOTH_/.test(k);
+if(c==='plate_all')return /^T\d+_(HEAD|ARMOR|SHOES)_PLATE_/.test(k);if(c==='bag_cape')return /^T\d+_(BAG|CAPE)$/.test(k);
+if(c==='weapons')return /^T\d+_(MAIN|2H)_(?!TOOL)/.test(k);return false}
+function esSinRetorno(id,n,mx){if(mx==='0')return true;if(/ARTEFACT|ARTIFACT|RUNE|SOUL|RELIC|SHARD|CRYSTAL|CAPEITEM|HEART|TOKEN/i.test(id))return true;return /^(artefacto|runa|alma|reliquia|fragmento|cristal|coraz[oó]n)\b/i.test(String(n||''))}
+async function datos(){if(REC)return;const [a,b]=await Promise.all([fetch(BASE+'items.json').then(r=>r.json()),fetch(BASE+'formatted/items.json').then(r=>r.json())]);
+const m={};(function ver(o){if(!o||typeof o!=='object')return;const u=o['@uniquename'];if(u){if(o.craftingrequirements)m[u]=o;if(o['@nutrition']&&/_MEAL_/.test(u)&&+o['@nutrition']>0)FOOD[u]=+o['@nutrition']}Object.values(o).forEach(ver)})(a);
+NOM={};b.forEach(x=>{if(x.LocalizedNames)NOM[x.UniqueName]=x.LocalizedNames['ES-ES']||x.LocalizedNames['EN-US']});REC=m}
+const pid=n=>{const m=n.match(/_LEVEL(\d)$/);return m?n+'@'+m[1]:n},nom=i=>(NOM&&NOM[i])||i;
+const idOf=(b,t,e)=>'T'+t+'_'+b+(e?'@'+e:'');
+let _bc={};const bases=()=>_bc[S.cat]||(_bc[S.cat]=Object.keys(REC).filter(k=>pasaCategoria(k,S.cat,4)).map(k=>k.slice(3)));
+function receta(b,t,e){const k='T'+t+'_'+b,o=REC[k];if(!o)return null;const src=e?arr(o.enchantments&&o.enchantments.enchantment).find(x=>+x['@enchantmentlevel']===e):o;
+const cr=src&&arr(src.craftingrequirements)[0];if(!cr||!cr.craftresource)return null;
+return{id:idOf(b,t,e),base:b,nombre:nom(idOf(b,t,e)),t,e,n:+cr['@amountcrafted']||1,fc:+cr['@craftingfocus']||0,
+res:arr(cr.craftresource).map(r=>{const rid=pid(r['@uniquename']);return{id:rid,c:+r['@count'],ret:!esSinRetorno(rid,nom(rid),r['@maxreturnamount'])}})}}
+async function precios(ids){const s=S.srv;cache[s]=cache[s]||{};const fal=[...new Set(ids)].filter(i=>!cache[s][i]);
+for(let i=0;i<fal.length;i+=80){$('st').textContent=`Consultando precios ${i} de ${fal.length}…`;
+const r=await fetch(`https://${s}.albion-online-data.com/api/v2/stats/prices/${fal.slice(i,i+80).join(',')}?locations=${FETCH.join(',')}&qualities=1`);if(!r.ok)throw 0;
+const j=await r.json();fal.slice(i,i+80).forEach(id=>cache[s][id]=cache[s][id]||[]);j.forEach(q=>cache[s][q.item_id].push(q))}return cache[s]}
+const fresh=(q,c)=>q[c]>0&&Date.now()-Date.parse(q[c+'_date']+'Z')<864e5;
+const pbTot=()=>18+S.city+S.daily+(S.foco?59:0),rrAuto=()=>pbTot()/(100+pbTot());
+function calc(x,d,N){
+const cities=ALL.concat(S.risk?RISK:[]),bm=S.sell==='bm',campo=bm?'buy_price_max':'sell_price_min',tax=S.prem+(bm?0:.025);
+const rr=S.rrOver!=null?S.rrOver/100:rrAuto();
+const vA=(d[x.id]||[]).filter(q=>(q.city==='Black Market')===bm&&(bm||cities.includes(q.city))&&fresh(q,campo)).sort((a,c)=>c[campo]-a[campo])[0];
+const vM=manual.venta[x.id],vPrecio=vM!=null?vM:(vA?vA[campo]:0),vCiudad=vM!=null?'Manual':(vA?(bm?'Mercado negro':vA.city):'—');
+let sin=!vPrecio,ivOk=true;
+const res=x.res.map(r=>{const pA=(d[r.id]||[]).filter(q=>q.city!=='Black Market'&&cities.includes(q.city)&&fresh(q,'sell_price_min')).sort((a,c)=>a.sell_price_min-c.sell_price_min)[0];
+const rm=manual.res[r.id],p=rm!=null?rm:(pA?pA.sell_price_min:0);if(rm==null&&!pA)sin=true;
+return{...r,p,man:rm!=null,ciudad:rm!=null?'Manual':(pA?pA.city:'—'),neto:r.ret?r.c*(1-rr):r.c}});
+if(N==null){const hs=res.filter(r=>S.have[r.id]>0||S.have[r.id]===0&&false);N=res.length&&res.every(r=>num(S.have[r.id])!=null)?Math.floor(Math.min(...res.map(r=>num(S.have[r.id])/r.neto))):0}
+const iv=x.res.reduce((s,r)=>{const m=r.id.match(/^T(\d)_(METALBAR|PLANKS|CLOTH|LEATHER)(?:_LEVEL(\d))?/);if(!m){ivOk=false;return s}return s+r.c*2**(+m[1]+ +(m[3]||0))},0);
+const nutC=iv*.1125,nutT=nutC*N,fee=nutT*(S.fee||0)/100;
+const U=S.fnut>0?S.fnut:0,eff=U*(S.fav?2:1),fP=S.fprice!=null?S.fprice:(S.foodAuto||0);
+const uds=eff?Math.ceil(nutT/eff):0,foodCost=S.own&&eff?nutT/eff*fP:0;
+const mat=res.reduce((s,r)=>s+r.neto*r.p,0)*N,costo=mat+fee+foodCost,venta=vPrecio*x.n*N*(1-tax),g=venta-costo;
+const esp=/^BAG$/.test(x.base)?340:/^CAPE$/.test(x.base)?370:280,fce=30*Math.min(100,S.mas||0)+esp*Math.min(100,S.esp||0);
+const fc=x.fc*.5**(fce/10000),pool=Math.min(30000,S.pool||0);
+return{x,N,rr,res,vPrecio,vCiudad,sin,iv,ivOk,nutC,nutT,fee,uds,foodCost,fP,eff,mat,costo,venta,g,fc,focT:fc*N,pool,maxN:fc>0?Math.floor(pool/fc):0,pct:costo>0?g/costo*100:0}}
+function card(o,man,i){const s=o.g>=0?'+':'';
+return `<div class="c"><div class="row" style="flex-wrap:nowrap">${imgTag(o.x.id,'ic',96).replace('class="ic"','class="ic" style="width:56px;height:56px"')}<div><b>${esc(o.x.nombre)} ${o.x.t}.${o.x.e}</b><br><b class="${o.g>=0?'ok':'bad'}" style="font-size:18px">${s}${f(o.g)}</b> <small>(${f1(o.pct)}%) por ${f(o.N)} crafteo(s)</small></div></div>
+<div class="mu" style="margin-top:6px">Retorno usado: <b>${f1(o.rr*100)}%</b> · rinde ${f(o.N*o.x.n)} ud.</div>
+<div style="margin-top:6px">${o.res.map(r=>`<div class="ln"><div>${imgTag(r.id,'ic',48).replace('class="ic"','class="ic" style="width:40px;height:40px"')}</div><div>Comprar <b>${f(Math.ceil(r.neto*o.N))}</b> ${esc(nom(r.id))}<br><small>${esc(r.ciudad)} a ${f(r.p)} · receta ${r.c}${r.ret?'':' (sin retorno)'}</small></div>${man?`<input type="number" min="0" step="any" data-r="${esc(r.id)}" value="${r.man?r.p:''}" placeholder="${f(r.p)}">`:'<span></span>'}</div>`).join('')}</div>
+<div class="box"><div>Materiales: <b>${f(o.mat)}</b></div><div>Puesto (tarifa): <b>${f(o.fee)}</b> <small>· nutrición ${f(o.nutT)}</small></div>
+<div>Comida: <b>${o.eff?f(o.uds):'—'}</b> ud.${o.eff?` <small>(${f(o.eff)} nutr. c/u${S.fav?' · favorita ×2':''})</small>`:' <small>pon la nutrición por comida</small>'}${S.own&&o.eff?` · costo <b>${f(o.foodCost)}</b>`:''}</div>
+<div>Costo total: <b>${f(o.costo)}</b></div><div>Venta tras tasas (${esc(o.vCiudad)} a ${f(o.vPrecio)}): <b>${f(o.venta)}</b>${man?` <input type="number" min="0" step="any" data-v="${esc(o.x.id)}" value="${manual.venta[o.x.id]??''}" placeholder="precio venta" style="margin-top:6px">`:''}</div>
+${S.foco&&o.fc?`<div>Foco: <b>${f(o.focT)}</b> (${f(o.fc)}/crafteo) · con tu foco alcanzan <b class="${o.N<=o.maxN?'ok':'bad'}">${f(o.maxN)}</b></div>`:''}
+${o.ivOk?'':'<div class="bad">Valor del ítem aproximado: la receta tiene ingredientes no estándar.</div>'}</div>
+${man?`<button class="save" data-i="${i}">Guardar en registro</button>`:''}</div>`}
+function sync(){$('rr').value=S.rrOver!=null?S.rrOver:(rrAuto()*100).toFixed(1);
+const a=(18+S.city+S.daily)/(118+S.city+S.daily),b=(77+S.city+S.daily)/(177+S.city+S.daily);
+chips('cf',[[0,`Sin foco · ${f1(a*100)}%`],[1,`Con foco · ${f1(b*100)}%`]],'foco',()=>{S.rrOver=null;go()})}
+async function go(){const my=++tok;sync();$('lc').textContent=S.mode==='A'?'Cantidad a craftear':'Recursos que tengo';$('cant').style.display=S.mode==='A'?'':'none';
+try{if(!REC){$('st').textContent='Cargando recetas…';await datos();fillFood();drawChips()}
+if(my!==tok)return;
+let list=[];if(S.view==='pick'){if(!S.base){$('out').innerHTML='';$('prev').innerHTML='';$('have').innerHTML='';$('st').textContent='Elige un ítem para calcular.';return}
+const r=receta(S.base,S.t,S.e);if(!r){$('out').innerHTML=`<div class="c bad">${esc(nom(idOf(S.base,S.t,S.e)))} no existe en T${S.t}.${S.e}.</div>`;$('st').textContent='';return}list=[r];
+$('prev').innerHTML=`<div class="prev">${imgTag(r.id,'ic',96)}<div><b>${esc(r.nombre)} ${r.t}.${r.e}</b><br><small>${r.res.map(x=>`${x.c} × ${esc(nom(x.id))}`).join(' + ')}</small></div></div>`}
+else{$('prev').innerHTML='';list=bases().map(b=>receta(b,S.t,S.e)).filter(Boolean)}
+const ids=list.flatMap(x=>[x.id,...x.res.map(r=>r.id)]);if(S.food)ids.push(S.food);
+const d=await precios(ids);if(my!==tok)return;
+const fa=S.food&&(d[S.food]||[]).filter(q=>fresh(q,'sell_price_min')).sort((a,c)=>a.sell_price_min-c.sell_price_min)[0];S.foodAuto=fa?fa.sell_price_min:0;$('fprice').placeholder=S.foodAuto?f(S.foodAuto):'precio';
+haveBuild(list[0]);window._ev=null;draw(list,d)}catch(e){$('st').textContent='No se pudo descargar o consultar. Revisa la conexión y prueba en un minuto.'}}
+let _last=null;
+function draw(list,d){_last={list,d};const N=S.mode==='A'?Math.max(1,Math.floor(S.cant)||1):null;
+if(S.view==='pick'){const o=calc(list[0],d,N);$('out').innerHTML=o.sin?'<div class="c bad">Faltan precios recientes (menos de 24 h) para este ítem. Escríbelos a mano abajo.</div>'+card(o,1,0):card(o,1,0);$('st').textContent=`${o.x.nombre} ${o.x.t}.${o.x.e}`;_o=[o]}
+else{const ev=list.map(x=>calc(x,d,N==null?1:N)).filter(o=>!o.sin&&o.g>0).sort((a,b)=>b.pct-a.pct).slice(0,10);_o=ev;$('st').textContent=ev.length?'Las 10 mejores por % de ganancia (precios de menos de 24 h).':'Nada rentable con precios recientes.';$('out').innerHTML=ev.map((o,i)=>card(o,0,i)).join('')}}
+let _o=[];
+function haveBuild(r){const k=S.mode+(r?r.id:'');if(S.mode!=='B'||S.view!=='pick'||!r){$('have').innerHTML='';haveKey='';return}if(k===haveKey)return;haveKey=k;
+$('have').innerHTML=r.res.map(x=>`<div class="ln" style="grid-template-columns:44px 1fr 110px"><div>${imgTag(x.id,'ic',48).replace('class="ic"','class="ic" style="width:40px;height:40px"')}</div><div>${esc(nom(x.id))}</div><input type="number" min="0" data-h="${esc(x.id)}" value="${S.have[x.id]??''}" placeholder="tengo"></div>`).join('')}
+function fillFood(){const ids=Object.keys(FOOD).sort((a,b)=>FOOD[a]-FOOD[b]);const el=$('food');
+if(!ids.length){$('fsw').style.display='none';return}
+el.innerHTML='<option value="">Personalizada</option>'+ids.map(i=>`<option value="${i}">${esc(nom(i))} · ${FOOD[i]} nutr.</option>`).join('');el.value=FOOD[S.food]?S.food:''}
+function drawChips(){$('lst').innerHTML=''}
+function drawList(){const t=S.q.toLowerCase();const rows=bases().map(b=>({b,n:nom(idOf(b,S.t,S.e))})).filter(r=>r.n.toLowerCase().includes(t)).sort((a,b)=>a.n.localeCompare(b.n,'es')).slice(0,60);
+$('lst').innerHTML=rows.map(r=>`<div class="r2" data-b="${esc(r.b)}">${imgTag(idOf(r.b,S.t,S.e),'ic',64)}<span>${esc(r.n)}</span></div>`).join('')||'<div class="r2">Sin resultados</div>'}
+// eventos
+chips('cv',[['pick','Elegir ítem'],['top','Mejores del tier']],'view',()=>{$('pickBlock').style.display=S.view==='pick'?'':'none';haveKey='';go()});
+chips('cc',[['leather_all','Cuero'],['cloth_all','Tela'],['plate_all','Placas'],['bag_cape','Bolsas y capas'],['weapons','Armas']],'cat',()=>{S.base=null;S.q='';$('q').value='';haveKey='';if(REC)drawList();go()});
+chips('ct',[[4,'T4'],[5,'T5'],[6,'T6'],[7,'T7'],[8,'T8']],'t',()=>{refName();go()});
+chips('ce',[[0,'.0'],[1,'.1'],[2,'.2'],[3,'.3'],[4,'.4']],'e',()=>{refName();go()});
+chips('cb',[[15,'Con bono +15'],[0,'Sin bono']],'city',()=>{S.rrOver=null;save();go()});
+chips('cd',[[0,'Sin bono'],[10,'+10%'],[20,'+20%']],'daily',()=>{S.rrOver=null;go()});
+chips('cp',[[.08,'8% — Sin Premium'],[.04,'4% — Premium ⭐']],'prem',()=>{save();redraw()});
+chips('cs',[['bm','Mercado negro'],['city','Orden en ciudad (+2.5%)']],'sell',()=>{save();redraw()});
+chips('cm',[['A','A · Quiero craftear N'],['B','B · Tengo recursos']],'mode',()=>{haveKey='';go()});
+function refName(){if(S.base&&REC){S.q=nom(idOf(S.base,S.t,S.e));$('q').value=S.q}}
+function redraw(){_last&&draw(_last.list,_last.d)}
+$('q').onfocus=()=>{if(!REC)return;S.q='';$('q').select();drawList();$('lst').hidden=false};
+$('q').oninput=()=>{S.q=$('q').value;if(REC){drawList();$('lst').hidden=false}};
+$('lst').onclick=ev=>{const r=ev.target.closest('[data-b]');if(!r)return;S.base=r.dataset.b;haveKey='';manual={res:{},venta:{}};refName();$('lst').hidden=true;$('q').blur();go()};
+document.addEventListener('click',ev=>{if(!ev.target.closest('#pw'))$('lst').hidden=true});
+$('rr').oninput=()=>{S.rrOver=num($('rr').value);redraw()};$('rrA').onclick=()=>{S.rrOver=null;sync();redraw()};
+$('cant').oninput=()=>{S.cant=num($('cant').value)||1;redraw()};
+for(const id of['fee','pool','mas','esp'])$(id).oninput=()=>{S[id]=num($(id).value)||0;save();redraw()};
+$('fnut').oninput=()=>{S.fnut=num($('fnut').value);save();redraw()};$('fprice').oninput=()=>{S.fprice=num($('fprice').value);save();redraw()};
+$('food').onchange=()=>{S.food=$('food').value;if(S.food){S.fnut=FOOD[S.food];$('fnut').value=S.fnut}save();go()};
+$('fav').onchange=()=>{S.fav=$('fav').checked?1:0;save();redraw()};$('own').onchange=()=>{S.own=$('own').checked?1:0;save();redraw()};
+$('risk').onchange=()=>{S.risk=$('risk').checked?1:0;save();redraw()};$('srv').onchange=()=>{S.srv=$('srv').value;save();go()};
+$('have').oninput=ev=>{const i=ev.target.dataset.h;if(i){S.have[i]=ev.target.value;redraw()}};
+$('out').onchange=ev=>{const t=ev.target;if(t.dataset.r){manual.res[t.dataset.r]=num(t.value);redraw()}else if(t.dataset.v){manual.venta[t.dataset.v]=num(t.value);redraw()}};
+$('out').onclick=ev=>{const b=ev.target.closest('.save');if(!b)return;const o=_o[+b.dataset.i];if(!o)return;
+try{const l=JSON.parse(localStorage.getItem('registro-v1')||'[]');l.push({id:Date.now(),tipo:'Crafteo',nombre:o.x.nombre,cant:o.N*o.x.n,costo:Math.round(o.costo),venta:Math.round(o.venta)});localStorage.setItem('registro-v1',JSON.stringify(l));b.textContent='Guardado ✓';b.disabled=true}catch(e){b.textContent='No se pudo guardar'}};
+// valores iniciales
+$('fee').value=S.fee;$('pool').value=S.pool;$('mas').value=S.mas;$('esp').value=S.esp;$('fnut').value=S.fnut??'';$('fprice').value=S.fprice??'';
+$('fav').checked=!!S.fav;$('own').checked=!!S.own;$('risk').checked=!!S.risk;$('srv').value=S.srv;S.view='pick';
+sync();datos().then(()=>{fillFood();go()}).catch(()=>{$('st').textContent='No se pudieron descargar las recetas. Revisa la conexión.'});
 </script></body></html>
