@@ -35,9 +35,9 @@ details{margin-top:14px;border:1px solid var(--ln);border-radius:12px;padding:10
 </style></head><body>
 <h1>Crafteo · Equipo</h1><small id="st">Cargando recetas…</small>
 <div class="chips two" id="cv" style="margin-top:12px"></div>
-<div id="pickBlock">
 <span class="lb">Ítem a craftear</span>
 <div class="chips" id="cc"></div>
+<div id="pickBlock">
 <div id="pw" style="margin-top:8px"><input id="q" placeholder="🔍 Seleccionar ítem…" autocomplete="off"><div id="lst" hidden></div></div>
 <div id="prev"></div>
 </div>
@@ -73,24 +73,24 @@ const arr=x=>x?[].concat(x):[],f=n=>Math.round(n).toLocaleString('es'),f1=n=>n.t
 const num=v=>{const s=String(v??'').trim().replace(',','.');if(!s)return null;const n=Number(s);return Number.isFinite(n)&&n>=0?n:null};
 const imgUrl=(id,s)=>`https://render.albiononline.com/v1/item/${encodeURIComponent(id)}.png?size=${s}`;
 const imgTag=(id,cls,s=64)=>`<img class="${cls}" src="${imgUrl(id,s)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
-let REC=null,NOM=null,FOOD={},cache={},manual={res:{},venta:{}},tok=0,haveKey='';
+let REC=null,NOM=null,FOOD={},VAL={},cache={},manual={res:{},venta:{}},tok=0,haveKey='';
 const S={view:'pick',cat:'leather_all',t:4,e:0,foco:0,city:15,daily:0,prem:.08,sell:'bm',mode:'A',cant:10,base:null,rrOver:null,risk:0,own:0,fav:0,food:'',fnut:null,fprice:null,fee:500,srv:'west',mas:0,esp:0,pool:10000,have:{},q:''};
 const PK=['city','prem','sell','risk','own','fav','food','fnut','fprice','fee','srv','mas','esp','pool'];
 try{Object.assign(S,JSON.parse(localStorage.getItem('crafteo-v2')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('crafteo-v2',JSON.stringify(Object.fromEntries(PK.map(k=>[k,S[k]]))))}catch(e){}};
 function chips(id,opts,key,cb){const el=$(id);const d=()=>{el.innerHTML=opts.map(([v,l])=>`<button type="button" class="chip${S[key]===v?' on':''}" data-v="${v}">${l}</button>`).join('')};d();el.onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;const raw=b.dataset.v;S[key]=typeof opts[0][0]==='number'?+raw:raw;d();cb&&cb(key)}}
 function pasaCategoria(k,c,t){if(!k.startsWith('T'+t+'_'))return false;
-if(/ARTEFACT|ROYAL|CRYSTAL|AVALON|FEY|CAPEITEM|BAG_INSIGHT|EVENT_|QUEST_|JOURNAL|TOKEN|MOUNT|FURNITURE|FOOD|POTION|FARM|LABORER/i.test(k))return false;
+if(/ARTEFACT|CAPEITEM|BAG_INSIGHT|EVENT_|QUEST_|JOURNAL|TOKEN|MOUNT|FURNITURE|FOOD|POTION|FARM|LABORER/i.test(k))return false;
 if(c==='leather_all')return /^T\d+_(HEAD|ARMOR|SHOES)_LEATHER_/.test(k);if(c==='cloth_all')return /^T\d+_(HEAD|ARMOR|SHOES)_CLOTH_/.test(k);
 if(c==='plate_all')return /^T\d+_(HEAD|ARMOR|SHOES)_PLATE_/.test(k);if(c==='bag_cape')return /^T\d+_(BAG|CAPE)$/.test(k);
-if(c==='weapons')return /^T\d+_(MAIN|2H)_(?!TOOL)/.test(k);return false}
+if(c==='offhand')return /^T\d+_OFF_/.test(k);if(c==='weapons')return /^T\d+_(MAIN|2H)_(?!TOOL)/.test(k);return false}
 function esSinRetorno(id,n,mx){if(mx==='0')return true;if(/ARTEFACT|ARTIFACT|RUNE|SOUL|RELIC|SHARD|CRYSTAL|CAPEITEM|HEART|TOKEN/i.test(id))return true;return /^(artefacto|runa|alma|reliquia|fragmento|cristal|coraz[oó]n)\b/i.test(String(n||''))}
 async function datos(){if(REC)return;const [a,b]=await Promise.all([fetch(BASE+'items.json').then(r=>r.json()),fetch(BASE+'formatted/items.json').then(r=>r.json())]);
-const m={};(function ver(o){if(!o||typeof o!=='object')return;const u=o['@uniquename'];if(u){if(o.craftingrequirements)m[u]=o;if(o['@nutrition']&&/_MEAL_/.test(u)&&+o['@nutrition']>0)FOOD[u]=+o['@nutrition']}Object.values(o).forEach(ver)})(a);
+const m={};(function ver(o){if(!o||typeof o!=='object')return;const u=o['@uniquename'];if(u){if(o.craftingrequirements)m[u]=o;if(o['@itemvalue']&&!u.includes('@'))VAL[u]=+o['@itemvalue'];if(o['@nutrition']&&/_MEAL_/.test(u)&&+o['@nutrition']>0)FOOD[u]=+o['@nutrition']}Object.values(o).forEach(ver)})(a);
 NOM={};b.forEach(x=>{if(x.LocalizedNames)NOM[x.UniqueName]=x.LocalizedNames['ES-ES']||x.LocalizedNames['EN-US']});REC=m}
 const pid=n=>{const m=n.match(/_LEVEL(\d)$/);return m?n+'@'+m[1]:n},nom=i=>(NOM&&NOM[i])||i;
 const idOf=(b,t,e)=>'T'+t+'_'+b+(e?'@'+e:'');
-let _bc={};const bases=()=>_bc[S.cat]||(_bc[S.cat]=Object.keys(REC).filter(k=>pasaCategoria(k,S.cat,4)).map(k=>k.slice(3)));
+let _bc={};const bases=()=>_bc[S.cat]||(_bc[S.cat]=[...new Set(Object.keys(REC).filter(k=>/^T[4-8]_/.test(k)&&pasaCategoria(k,S.cat,k[1])).map(k=>k.slice(3)))]);
 function receta(b,t,e){const k='T'+t+'_'+b,o=REC[k];if(!o)return null;const src=e?arr(o.enchantments&&o.enchantments.enchantment).find(x=>+x['@enchantmentlevel']===e):o;
 const cr=src&&arr(src.craftingrequirements)[0];if(!cr||!cr.craftresource)return null;
 return{id:idOf(b,t,e),base:b,nombre:nom(idOf(b,t,e)),t,e,n:+cr['@amountcrafted']||1,fc:+cr['@craftingfocus']||0,
@@ -111,7 +111,7 @@ const res=x.res.map(r=>{const pA=(d[r.id]||[]).filter(q=>q.city!=='Black Market'
 const rm=manual.res[r.id],p=rm!=null?rm:(pA?pA.sell_price_min:0);if(rm==null&&!pA)sin=true;
 return{...r,p,man:rm!=null,ciudad:rm!=null?'Manual':(pA?pA.city:'—'),neto:r.ret?r.c*(1-rr):r.c}});
 if(N==null){const hs=res.filter(r=>S.have[r.id]>0||S.have[r.id]===0&&false);N=res.length&&res.every(r=>num(S.have[r.id])!=null)?Math.floor(Math.min(...res.map(r=>num(S.have[r.id])/r.neto))):0}
-const iv=x.res.reduce((s,r)=>{const m=r.id.match(/^T(\d)_(METALBAR|PLANKS|CLOTH|LEATHER)(?:_LEVEL(\d))?/);if(!m){ivOk=false;return s}return s+r.c*2**(+m[1]+ +(m[3]||0))},0);
+const iv=x.res.reduce((s,r)=>{const m=r.id.match(/^T(\d)_(METALBAR|PLANKS|CLOTH|LEATHER)(?:_LEVEL(\d))?/);if(!m){const v=VAL[r.id.split('@')[0]];if(v>0)return s+r.c*v;ivOk=false;return s}return s+r.c*2**(+m[1]+ +(m[3]||0))},0);
 const nutC=iv*.1125,nutT=nutC*N,fee=nutT*(S.fee||0)/100;
 const U=S.fnut>0?S.fnut:0,eff=U*(S.fav?2:1),fP=S.fprice!=null?S.fprice:(S.foodAuto||0);
 const uds=eff?Math.ceil(nutT/eff):0,foodCost=S.own&&eff?nutT/eff*fP:0;
@@ -154,11 +154,11 @@ function fillFood(){const ids=Object.keys(FOOD).sort((a,b)=>FOOD[a]-FOOD[b]);con
 if(!ids.length){$('fsw').style.display='none';return}
 el.innerHTML='<option value="">Personalizada</option>'+ids.map(i=>`<option value="${i}">${esc(nom(i))} · ${FOOD[i]} nutr.</option>`).join('');el.value=FOOD[S.food]?S.food:''}
 function drawChips(){$('lst').innerHTML=''}
-function drawList(){const t=S.q.toLowerCase();const rows=bases().map(b=>({b,n:nom(idOf(b,S.t,S.e))})).filter(r=>r.n.toLowerCase().includes(t)).sort((a,b)=>a.n.localeCompare(b.n,'es')).slice(0,60);
+function drawList(){const t=S.q.toLowerCase();const rows=bases().map(b=>({b,n:nom(idOf(b,S.t,S.e))})).filter(r=>REC['T'+S.t+'_'+r.b]&&r.n.toLowerCase().includes(t)).sort((a,b)=>a.n.localeCompare(b.n,'es')).slice(0,60);
 $('lst').innerHTML=rows.map(r=>`<div class="r2" data-b="${esc(r.b)}">${imgTag(idOf(r.b,S.t,S.e),'ic',64)}<span>${esc(r.n)}</span></div>`).join('')||'<div class="r2">Sin resultados</div>'}
 // eventos
 chips('cv',[['pick','Elegir ítem'],['top','Mejores del tier']],'view',()=>{$('pickBlock').style.display=S.view==='pick'?'':'none';haveKey='';go()});
-chips('cc',[['leather_all','Cuero'],['cloth_all','Tela'],['plate_all','Placas'],['bag_cape','Bolsas y capas'],['weapons','Armas']],'cat',()=>{S.base=null;S.q='';$('q').value='';haveKey='';if(REC)drawList();go()});
+chips('cc',[['leather_all','Cuero'],['cloth_all','Tela'],['plate_all','Placas'],['bag_cape','Bolsas y capas'],['weapons','Armas'],['offhand','Secundarias']],'cat',()=>{S.base=null;S.q='';$('q').value='';haveKey='';if(REC)drawList();go()});
 chips('ct',[[4,'T4'],[5,'T5'],[6,'T6'],[7,'T7'],[8,'T8']],'t',()=>{refName();go()});
 chips('ce',[[0,'.0'],[1,'.1'],[2,'.2'],[3,'.3'],[4,'.4']],'e',()=>{refName();go()});
 chips('cb',[[15,'Con bono +15'],[0,'Sin bono']],'city',()=>{S.rrOver=null;save();go()});
