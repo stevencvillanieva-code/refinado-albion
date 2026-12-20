@@ -1,0 +1,17 @@
+/* Estilo compartido Albion Calc: se carga DESPUÉS del <style> de cada pestaña y solo cambia el aspecto, no el diseño ni los cálculos */
+:root{--g:#c5a15b;--g2:#e1c47f;--p:#24231e;--ln:#5b503b}
+body{background:#171714;font-family:system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+h1{font:700 21px Georgia,serif;letter-spacing:.5px;text-transform:none;color:var(--g2);border-bottom:1px solid var(--ln)}
+h2{font:700 12px system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--g);border-bottom:0;padding-bottom:0;margin-top:22px}
+section,.g,.r,.c,.recurso-box,.edit-panel{background:var(--p);border:1px solid var(--ln);border-radius:12px;box-shadow:none}
+label{color:#a9a08e}
+input,select,textarea{background:#1a1915;border:1px solid var(--ln);border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--g2);box-shadow:none;outline:none}
+input[type=checkbox]{accent-color:var(--g)}
+button{border:0;border-radius:10px;background:linear-gradient(#d2ac5f,#b08a36);color:#1a1409;font-weight:700;letter-spacing:0}
+button:hover{filter:brightness(1.08)}
+button.sec,button.edit{background:#2a251e;color:#d6ccb8;border:1px solid var(--ln)}
+button.del{background:#3a1f1b;color:#ffd7d0;border:1px solid #8a493e}
+table{border-color:var(--ln);border-radius:12px}th{background:#2a251e;color:var(--g2)}
+body[data-p=precios] button{background:#2a251e;color:#eee7d7;border:1px solid var(--ln);font-weight:500}
+body[data-p=precios] img{border-radius:8px;background:#1a1915;border:1px solid #4d422e}
