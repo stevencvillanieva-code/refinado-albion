@@ -69,6 +69,7 @@ details{margin-top:14px;border:1px solid var(--ln);border-radius:12px;padding:10
 <script>
 const $=i=>document.getElementById(i),BASE='https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/';
 const ALL=['Thetford','Fort Sterling','Lymhurst','Bridgewatch','Martlock'],RISK=['Caerleon','Brecilien'],FETCH=[...ALL,...RISK,'Black Market'];
+const JT={leather_all:'Fletcher',cloth_all:'Imbuer',plate_all:'Blacksmith',bag_cape:'Tinker'};
 const arr=x=>x?[].concat(x):[],f=n=>Math.round(n).toLocaleString('es'),f1=n=>n.toLocaleString('es',{maximumFractionDigits:1}),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=v=>{const s=String(v??'').trim().replace(',','.');if(!s)return null;const n=Number(s);return Number.isFinite(n)&&n>=0?n:null};
 const imgUrl=(id,s)=>`https://render.albiononline.com/v1/item/${encodeURIComponent(id)}.png?size=${s}`;
@@ -112,20 +113,26 @@ const rm=manual.res[r.id],p=rm!=null?rm:(pA?pA.sell_price_min:0);if(rm==null&&!p
 return{...r,p,man:rm!=null,ciudad:rm!=null?'Manual':(pA?pA.city:'—'),neto:r.ret?r.c*(1-rr):r.c}});
 if(N==null){const hs=res.filter(r=>S.have[r.id]>0||S.have[r.id]===0&&false);N=res.length&&res.every(r=>num(S.have[r.id])!=null)?Math.floor(Math.min(...res.map(r=>num(S.have[r.id])/r.neto))):0}
 const iv=x.res.reduce((s,r)=>{const m=r.id.match(/^T(\d)_(METALBAR|PLANKS|CLOTH|LEATHER)(?:_LEVEL(\d))?/);if(!m){const v=VAL[r.id.split('@')[0]];if(v>0)return s+r.c*v;ivOk=false;return s}return s+r.c*2**(+m[1]+ +(m[3]||0))},0);
+const FAM={4:22.5,5:90,6:270,7:645,8:1395},CAP={2:900,3:1800,4:3600,5:7200,6:14400,7:28380,8:58590};let famaOk=true;
+const fama1=x.res.reduce((s,r)=>{const m=r.id.match(/^T(\d)_(METALBAR|PLANKS|CLOTH|LEATHER)(?:_LEVEL(\d))?/);if(!m||!FAM[+m[1]]){famaOk=false;return s}return s+r.c*FAM[+m[1]]*2**(+(m[3]||0))},0);
+const famaT=fama1*N,cap=CAP[x.t]||0,diarios=cap?famaT/cap:0;
 const nutC=iv*.1125,nutT=nutC*N,fee=nutT*(S.fee||0)/100;
 const U=S.fnut>0?S.fnut:0,eff=U*(S.fav?2:1),fP=S.fprice!=null?S.fprice:(S.foodAuto||0);
 const uds=eff?Math.ceil(nutT/eff):0,foodCost=S.own&&eff?nutT/eff*fP:0;
 const mat=res.reduce((s,r)=>s+r.neto*r.p,0)*N,costo=mat+fee+foodCost,venta=vPrecio*x.n*N*(1-tax),g=venta-costo;
 const esp=/^BAG$/.test(x.base)?340:/^CAPE$/.test(x.base)?370:280,fce=30*Math.min(100,S.mas||0)+esp*Math.min(100,S.esp||0);
 const fc=x.fc*.5**(fce/10000),pool=Math.min(30000,S.pool||0);
-return{x,N,rr,res,vPrecio,vCiudad,sin,iv,ivOk,nutC,nutT,fee,uds,foodCost,fP,eff,mat,costo,venta,g,fc,focT:fc*N,pool,maxN:fc>0?Math.floor(pool/fc):0,pct:costo>0?g/costo*100:0}}
+return{famaOk,famaT,cap,diarios,x,N,rr,res,vPrecio,vCiudad,sin,iv,ivOk,nutC,nutT,fee,uds,foodCost,fP,eff,mat,costo,venta,g,fc,focT:fc*N,pool,maxN:fc>0?Math.floor(pool/fc):0,pct:costo>0?g/costo*100:0}}
 function card(o,man,i){const s=o.g>=0?'+':'';
 return `<div class="c"><div class="row" style="flex-wrap:nowrap">${imgTag(o.x.id,'ic',96).replace('class="ic"','class="ic" style="width:56px;height:56px"')}<div><b>${esc(o.x.nombre)} ${o.x.t}.${o.x.e}</b><br><b class="${o.g>=0?'ok':'bad'}" style="font-size:18px">${s}${f(o.g)}</b> <small>(${f1(o.pct)}%) por ${f(o.N)} crafteo(s)</small></div></div>
 <div class="mu" style="margin-top:6px">Retorno usado: <b>${f1(o.rr*100)}%</b> · rinde ${f(o.N*o.x.n)} ud.</div>
 <div style="margin-top:6px">${o.res.map(r=>`<div class="ln"><div>${imgTag(r.id,'ic',48).replace('class="ic"','class="ic" style="width:40px;height:40px"')}</div><div>Comprar <b>${f(Math.ceil(r.neto*o.N))}</b> ${esc(nom(r.id))}<br><small>${esc(r.ciudad)} a ${f(r.p)} · receta ${r.c}${r.ret?'':' (sin retorno)'}</small></div>${man?`<input type="number" min="0" step="any" data-r="${esc(r.id)}" value="${r.man?r.p:''}" placeholder="${f(r.p)}">`:'<span></span>'}</div>`).join('')}</div>
 <div class="box"><div>Materiales: <b>${f(o.mat)}</b></div><div>Puesto (tarifa): <b>${f(o.fee)}</b> <small>· nutrición ${f(o.nutT)}</small></div>
 <div>Comida: <b>${o.eff?f(o.uds):'—'}</b> ud.${o.eff?` <small>(${f(o.eff)} nutr. c/u${S.fav?' · favorita ×2':''})</small>`:' <small>pon la nutrición por comida</small>'}${S.own&&o.eff?` · costo <b>${f(o.foodCost)}</b>`:''}</div>
-<div>Costo total: <b>${f(o.costo)}</b></div><div>Venta tras tasas (${esc(o.vCiudad)} a ${f(o.vPrecio)}): <b>${f(o.venta)}</b>${man?` <input type="number" min="0" step="any" data-v="${esc(o.x.id)}" value="${manual.venta[o.x.id]??''}" placeholder="precio venta" style="margin-top:6px">`:''}</div>
+<div>Costo total: <b>${f(o.costo)}</b></div>
+<div>Diarios que llenarías: <b>${f1(o.diarios)}</b> de T${o.x.t} <small>(${f(Math.floor(o.diarios))} completos · fama ${f(o.famaT)} de ${f(o.cap)} por diario${JT[S.cat]?' · '+JT[S.cat]:' · tipo según el arma'})</small></div>
+${S.prem<.08?`<div class="mu">Si Premium suma su +50% de fama al diario: ${f1(o.diarios*1.5)}</div>`:''}
+${o.famaOk?'':'<div class="bad">Fama aproximada: el artefacto suma fama extra y no la cuento.</div>'}<div>Venta tras tasas (${esc(o.vCiudad)} a ${f(o.vPrecio)}): <b>${f(o.venta)}</b>${man?` <input type="number" min="0" step="any" data-v="${esc(o.x.id)}" value="${manual.venta[o.x.id]??''}" placeholder="precio venta" style="margin-top:6px">`:''}</div>
 ${S.foco&&o.fc?`<div>Foco: <b>${f(o.focT)}</b> (${f(o.fc)}/crafteo) · con tu foco alcanzan <b class="${o.N<=o.maxN?'ok':'bad'}">${f(o.maxN)}</b></div>`:''}
 ${o.ivOk?'':'<div class="bad">Valor del ítem aproximado: la receta tiene ingredientes no estándar.</div>'}</div>
 ${man?`<button class="save" data-i="${i}">Guardar en registro</button>`:''}</div>`}
