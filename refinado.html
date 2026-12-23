@@ -12,23 +12,46 @@ h1{font:700 25px/1.2 Georgia,serif;letter-spacing:1px;color:#f0dba9;margin:0 0 2
 .r .craft-box{display:block;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:7px}.r .craft-box .craft-msg{display:block;border:0;margin-top:6px;font-size:13px}.craft-box .chk-inline{display:block;margin:10px 0;line-height:1.5}.craft-box .chk-inline input{width:18px;height:18px;margin:0 6px 0 0;vertical-align:middle}.craft-box button{width:100%;margin-top:4px}
 input,select,textarea{font-size:16px!important}html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 </style><link rel="stylesheet" href="estilo.css">
+<style>
+body{max-width:620px;padding:16px 14px 40px;font-family:system-ui,-apple-system,sans-serif;background:#171714}
+h1{font:700 21px Georgia,serif;text-transform:none;letter-spacing:.5px;color:#e1c47f;border-bottom:0;padding:0;margin:0 0 4px}
+.lb{display:block;margin:18px 0 7px;color:#c5a15b;font:700 12px system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .chip{width:auto;flex:0 0 auto;min-width:52px;margin:0;padding:11px 14px;border:0;border-radius:10px;background:#2a251e;color:#a9a08e;font:700 14px system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.chips .chip.on{background:linear-gradient(#d2ac5f,#b08a36);color:#1a1409}
+.chips.two .chip{flex:1;padding:13px 8px}
+.chip img{width:24px;height:24px;border:0;background:none}
+.g{grid-template-columns:1fr!important;background:none;border:0;box-shadow:none;padding:0;gap:12px}
+#specs{grid-template-columns:1fr 1fr!important}
+.hid{display:none!important}
+details.sp{margin-top:14px;border:1px solid #5b503b;border-radius:12px;padding:10px 12px}details.sp summary{cursor:pointer;color:#e1c47f;font:600 14px system-ui,sans-serif}
+.r,.buy,.inv-bar{border-radius:12px;box-shadow:none;background:#24231e}
+#go{margin-top:14px}
+</style>
 </head><body data-p="refinado">
 <h1>Refinado Albion</h1>
+<span class="lb">Recurso a refinar</span><div class="chips" id="cRes"></div>
+<span class="lb">Tier</span><div class="chips" id="cTier"></div>
+<span class="lb">Encantamiento</span><div class="chips" id="cEnch"></div>
+<span class="lb">Refinas en <small style="text-transform:none;letter-spacing:0">(la ciudad de tu recurso da +40%)</small></span><div class="chips" id="cCity"></div>
+<span class="lb">Bono diario de producción</span><div class="chips" id="cDaily"></div>
+<span class="lb">Impuesto del market</span><div class="chips two" id="cTax"></div>
+<span class="lb">Forma de venta</span><div class="chips two" id="cSell"></div>
+<span class="lb">Cantidad, foco y puesto</span>
 <div class="g">
 <label>Servidor<select id="srv"><option value="west">Américas</option><option value="europe">Europa</option><option value="east">Asia</option></select></label>
-<label>Recurso<select id="res"></select></label>
-<label>Tier<select id="tier"></select></label>
-<label>Encantamiento<select id="ench"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label class="hid">Recurso<select id="res"></select></label>
+<label class="hid">Tier<select id="tier"></select></label>
+<label class="hid">Encantamiento<select id="ench"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
 <label>¿Cuántos quiero hacer?<input id="qty" type="number" value="500"></label>
-<label>Refinas en<select id="city"></select></label>
-<label>Bono diario<select id="daily"><option value="0">Sin bono</option><option value="0.1">+10%</option><option value="0.2">+20%</option></select></label>
+<label class="hid">Refinas en<select id="city"></select></label>
+<label class="hid">Bono diario<select id="daily"><option value="0">Sin bono</option><option value="0.1">+10%</option><option value="0.2">+20%</option></select></label>
 <label>Foco disponible (máx. 30000)<input id="focus" type="number" value="10000"></label>
 <label>Precio del puesto (100 nutrición)<input id="fee" type="number" value="500"></label>
-<label>Cuenta<select id="tax"><option value="0.04">Premium (4%)</option><option value="0.08">Sin premium (8%)</option></select></label>
-<label>Forma de venta<select id="sell"><option value="order">Orden de venta</option><option value="now">Venta inmediata</option></select></label>
+<label class="hid">Cuenta<select id="tax"><option value="0.04">Premium (4%)</option><option value="0.08">Sin premium (8%)</option></select></label>
+<label class="hid">Forma de venta<select id="sell"><option value="order">Orden de venta</option><option value="now">Venta inmediata</option></select></label>
 </div>
-<h2>Tu especialización en este recurso (0–100)</h2>
-<div class="g" id="specs"></div>
+<details class="sp"><summary>Tu especialización en este recurso (0–100)</summary><div class="g" id="specs" style="margin-top:10px"></div></details>
 <button id="go">Actualizar precios</button>
 <div class="inv-bar">
   <div class="inv-bar-info" id="invEstado">Enlace con <b>inventario-v1</b> listo.</div>
@@ -408,6 +431,19 @@ try{
  $('mxSt').textContent='Precios de menos de 24 h. Ordenado por plata ganada por punto de foco.'}
 catch(e){$('mxSt').textContent='No se pudo consultar. Espera un minuto e inténtalo otra vez.'}
 b.disabled=false};
+})();
+</script>
+<script>
+(()=>{
+const cap=t=>t[0].toUpperCase()+t.slice(1),draws=[];
+const mk=(sel,box,lab)=>{const s=$(sel),b=$(box);const d=()=>{b.innerHTML=[...s.options].map(o=>`<button type="button" class="chip${s.value===o.value?' on':''}" data-v="${o.value}">${lab(o)}</button>`).join('')};
+ b.onclick=ev=>{const c=ev.target.closest('.chip');if(!c)return;s.value=c.dataset.v;if(s.onchange)s.onchange();sync()};draws.push(d)};
+const sync=()=>draws.forEach(f=>f());
+mk('res','cRes',o=>`<img src="https://render.albiononline.com/v1/item/T4_${RES[o.value][1]}.png?size=48" alt="" onerror="this.style.display='none'">${cap(o.textContent)}`);
+mk('tier','cTier',o=>'T'+o.value);mk('ench','cEnch',o=>'.'+o.value);mk('city','cCity',o=>o.textContent);
+mk('daily','cDaily',o=>o.textContent);mk('tax','cTax',o=>o.textContent);mk('sell','cSell',o=>o.textContent);
+['qty','focus','fee'].forEach(i=>{const e=$(i);e.oninput=()=>e.onchange&&e.onchange()});
+sync();
 })();
 </script>
 </body></html>
