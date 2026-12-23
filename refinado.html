@@ -354,4 +354,60 @@ $('rank').onclick=async()=>{const b=$('rank');b.disabled=true;$('rk').innerHTML=
   $('rst').textContent=out.length?'Top 10 con precios de menos de 24 h, refinando en la ciudad con bono.':'No hay resultados rentables con precios recientes.'}
  catch(e){$('rst').textContent='No se pudo consultar. Espera un minuto e inténtalo otra vez.'}b.disabled=false};
 </script>
+<h2>Maximizar foco</h2>
+<small>Reparte tu foco entre las opciones que más plata dan por punto de foco, usando tus especializaciones guardadas (las que pusiste en cada recurso arriba), el bono de ciudad, el retorno con foco, la tarifa del puesto y precios de menos de 24 h.</small>
+<div class="g" style="margin-top:10px">
+<label>Presupuesto máximo (silver, opcional)<input id="mxPres" type="number" min="0" placeholder="sin límite"></label>
+<label>Máx. unidades por opción (opcional)<input id="mxMax" type="number" min="0" placeholder="sin límite"></label>
+<label>Bono de ciudad<select id="mxCity"><option value="0.4">Ciudad con bono de cada recurso (+40%)</option><option value="0">Sin bono de ciudad</option></select></label>
+<label class="chk-inline"><input type="checkbox" id="mxRisk"> Incluir Caerleon y Brecilien</label>
+</div>
+<details style="margin-top:10px"><summary>Bono diario por recurso (el que veas hoy en el juego)</summary><div class="g" id="mxDaily" style="margin-top:8px"></div></details>
+<button id="mxGo" style="margin-top:12px;width:100%">🎯 Maximizar mi foco</button><small id="mxSt"></small><div id="mxOut"></div>
+<script>
+(()=>{
+const MXK='ref-mx',names=Object.keys(RES),RIESGO=['Caerleon','Brecilien'];
+$('mxDaily').innerHTML=names.map((n,i)=>`<label>${n}<select id="mxd${i}"><option value="0">Sin bono</option><option value="0.1">+10%</option><option value="0.2">+20%</option></select></label>`).join('');
+const F=['mxPres','mxMax','mxCity','mxd0','mxd1','mxd2','mxd3','mxd4'];
+try{const v=JSON.parse(localStorage.getItem(MXK)||'{}');F.forEach(f=>{if(v[f]!==undefined)$(f).value=v[f]});$('mxRisk').checked=!!v.mxRisk}catch(e){}
+const saveMx=()=>{try{const o=Object.fromEntries(F.map(f=>[f,$(f).value]));o.mxRisk=$('mxRisk').checked;localStorage.setItem(MXK,JSON.stringify(o))}catch(e){}};
+[...F,'mxRisk'].forEach(f=>$(f).onchange=saveMx);
+$('mxGo').onclick=async()=>{const b=$('mxGo');b.disabled=true;$('mxOut').innerHTML='';$('mxSt').textContent='Consultando precios…';
+try{
+ const id=(k,t,e)=>`T${t}_${k}`+(e?`_LEVEL${e}@${e}`:''),list=[];
+ names.forEach((nom,ri)=>{const [r,p,cb]=RES[nom];for(let t=4;t<=8;t++)for(let e=0;e<=(r==='ROCK'?0:4);e++)list.push({nom,ri,cb,t,e,raw:id(r,t,e),out:id(p,t,e),low:id(p,t-1,t>4?e:0)})});
+ const ids=[...new Set(list.flatMap(x=>[x.raw,x.out,x.low]))],d={};
+ for(let i=0;i<ids.length;i+=80){const r=await fetch(`https://${$('srv').value}.albion-online-data.com/api/v2/stats/prices/${ids.slice(i,i+80).join(',')}?locations=${CITIES.join(',')}&qualities=1`);if(!r.ok)throw 0;(await r.json()).forEach(q=>(d[q.item_id]=d[q.item_id]||[]).push(q))}
+ const ok=new Set(CITIES.filter(c=>$('mxRisk').checked||!RIESGO.includes(c)));
+ const pick=(i,f,dir)=>(d[i]||[]).filter(q=>ok.has(q.city)&&q[f]>0&&Date.now()-Date.parse(q[f+'_date']+'Z')<864e5).map(q=>({c:q.city,p:q[f],t:q[f+'_date']})).sort((a,c)=>dir*(a.p-c.p))[0];
+ const specs={};names.forEach(n=>{let s=[];try{s=JSON.parse(localStorage.getItem('ref-spec-'+n))||[]}catch(e){}specs[n]=[0,1,2,3,4,5].map(i=>Math.min(100,+s[i]||0))});
+ const orden=$('sell').value==='order',tax=+$('tax').value+(orden?.025:0),fee=+$('fee').value||0,pool=Math.min(30000,+$('focus').value||0),cityB=+$('mxCity').value;
+ const opts=[];
+ for(const x of list){const a=pick(x.raw,'sell_price_min',1),l=pick(x.low,'sell_price_min',1),v=pick(x.out,orden?'sell_price_min':'buy_price_max',-1);if(!a||!l||!v)continue;
+  const s=specs[x.nom],bonus=.18+cityB+.59+ +$('mxd'+x.ri).value,rr=bonus/(1+bonus);
+  const mat=(RAW[x.t]*a.p+l.p)*(1-rr),feeU=2**(x.t+x.e)*.1125*fee/100,ing=v.p*(1-tax),g=ing-mat-feeU;
+  const eff=30*(s[0]+s[1]+s[2]+s[3]+s[4]+s[5])+250*s[x.t-3],fc=FOC[x.t+x.e]*.5**(eff/10000);
+  if(g>0)opts.push({x,a,l,v,rr,mat,feeU,ing,g,fc,gpf:g/fc,inv:mat+feeU})}
+ opts.sort((m,n)=>n.gpf-m.gpf);
+ if(!pool){$('mxSt').textContent='Pon tu foco disponible en el campo "Foco disponible" de arriba.';b.disabled=false;return}
+ if(!opts.length){$('mxSt').textContent='No hay opciones rentables con precios de menos de 24 h. Prueba otro servidor o actualiza más tarde.';b.disabled=false;return}
+ let focoLeft=pool,budLeft=+$('mxPres').value>0?+$('mxPres').value:Infinity;const maxU=+$('mxMax').value>0?+$('mxMax').value:Infinity,plan=[];
+ for(const o of opts){let n=Math.min(Math.floor(focoLeft/o.fc),maxU,Math.floor(budLeft/o.inv));if(!(n>=1))continue;plan.push({o,n});focoLeft-=n*o.fc;budLeft-=n*o.inv;if(plan.length>=6)break}
+ if(!plan.length){$('mxSt').textContent='Con ese presupuesto o foco no alcanza ni para una unidad.';b.disabled=false;return}
+ const tot=plan.reduce((t,p)=>({n:t.n+p.n,foc:t.foc+p.n*p.o.fc,inv:t.inv+p.n*p.o.inv,ing:t.ing+p.n*p.o.ing,gan:t.gan+p.n*p.o.g}),{n:0,foc:0,inv:0,ing:0,gan:0});
+ const sinSpec=names.filter(n=>specs[n].every(v=>!v));
+ const cardMx=({o,n})=>{const x=o.x,rawQ=Math.ceil(n*RAW[x.t]*(1-o.rr)),lowQ=Math.ceil(n*(1-o.rr)),inv=n*o.inv,gan=n*o.g,roi=gan/inv*100;
+  return `<div class="buy"><img src="https://render.albiononline.com/v1/item/${x.out}.png?size=96" alt=""><span><b>${x.nom} T${x.t}.${x.e} · ${fmt(n)} unidades</b>Refina en ${x.cb}${cityB?' (bono +40%)':''} · foco ${fmt(n*o.fc)} (${fmtDec(o.fc)} c/u) · retorno ${fmtDec(o.rr*100)}%<br>
+  Comprar <b>${fmt(rawQ)}</b> crudo en <b>${o.a.c}</b> a ${fmt(o.a.p)} (${age(o.a.t)})<br>
+  Comprar <b>${fmt(lowQ)}</b> refinado T${x.t-1}${x.t>4&&x.e?'.'+x.e:''} en <b>${o.l.c}</b> a ${fmt(o.l.p)} (${age(o.l.t)})<br>
+  Vender ${fmt(n)} en <b>${o.v.c}</b> a ${fmt(o.v.p)} (${age(o.v.t)})<br>
+  Inversión <b>${fmt(inv)}</b> · Ingreso ${fmt(n*o.ing)} · Ganancia <b style="color:var(--ok)">${fmt(gan)}</b> (${fmtDec(roi)}% · ${fmtDec(o.gpf)} plata/foco)${roi>100?'<br><b style="color:var(--bad,#d17a69)">Margen muy alto: confirma ese precio dentro del juego antes de comprar.</b>':''}</span></div>`};
+ $('mxOut').innerHTML=`<div class="r"><b>Plan con tu foco</b><br>Foco usado <b>${fmt(tot.foc)}</b> de ${fmt(pool)} · Inversión total <b>${fmt(tot.inv)}</b> · Ingreso ${fmt(tot.ing)} · Ganancia total <b style="color:var(--ok)">${fmt(tot.gan)}</b> (${fmtDec(tot.gan/tot.foc)} plata/foco)</div>`+plan.map(cardMx).join('')
+  +(sinSpec.length?`<small>Sin especialización guardada para: ${sinSpec.join(', ')} (se asumió 0). Entra a cada recurso arriba y pon tus niveles.</small><br>`:'')
+  +`<small>Las cantidades a comprar son promedios: el retorno real varía. Los precios vienen de la API comunitaria y no incluyen cuánto se vende por día; si dudas del volumen, limita las unidades por opción.</small>`;
+ $('mxSt').textContent='Precios de menos de 24 h. Ordenado por plata ganada por punto de foco.'}
+catch(e){$('mxSt').textContent='No se pudo consultar. Espera un minuto e inténtalo otra vez.'}
+b.disabled=false};
+})();
+</script>
 </body></html>
