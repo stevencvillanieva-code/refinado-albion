@@ -29,7 +29,8 @@ details.sp{margin-top:14px;border:1px solid #5b503b;border-radius:12px;padding:1
 #go{margin-top:14px}
 </style>
 </head><body data-p="refinado">
-<h1>Refinado Albion</h1>
+<header class="app-head"><div><h1>Refinado Albion</h1><p>Calculadora de costes y rentabilidad de refinado</p></div><span class="head-mark">⚒</span></header>
+<details class="section" id="configSection" open><summary><span class="section-num">01</span><span><b>Configuración del refinado</b><small>Recurso, tier, encantamiento, ciudad y bonos</small></span></summary><div class="section-body">
 <span class="lb">Recurso a refinar</span><div class="chips" id="cRes"></div>
 <span class="lb">Tier</span><div class="chips" id="cTier"></div>
 <span class="lb">Encantamiento</span><div class="chips" id="cEnch"></div>
@@ -52,15 +53,17 @@ details.sp{margin-top:14px;border:1px solid #5b503b;border-radius:12px;padding:1
 <label class="hid">Forma de venta<select id="sell"><option value="order">Orden de venta</option><option value="now">Venta inmediata</option></select></label>
 </div>
 <details class="sp"><summary>Tu especialización en este recurso (0–100)</summary><div class="g" id="specs" style="margin-top:10px"></div></details>
+</div></details>
+<section class="section inventory-section"><div class="section-heading"><span class="section-num">02</span><span><b>Inventario y precios</b><small>Conecta los costes guardados o consulta precios actualizados</small></span></div><div class="section-body">
 <button id="go">Actualizar precios</button>
 <div class="inv-bar">
   <div class="inv-bar-info" id="invEstado">Enlace con <b>inventario-v1</b> listo.</div>
   <button type="button" id="btnCargarInv">Cargar costes de inventario</button>
 </div>
 <small id="st"></small>
-<div id="out"></div>
-<h2>Corregir precios a mano (opcional)</h2>
-<div class="g"><label>Crudo<input id="pr" type="number"></label><label>Refinado tier anterior<input id="pl" type="number"></label><label>Precio de venta<input id="ps" type="number"></label></div>
+</div></section>
+<section class="results-section"><div class="section-heading"><span class="section-num">03</span><span><b>Resultado del refinado</b><small>Desglose de materiales, costes, venta y rentabilidad</small></span></div><div id="out"></div></section>
+<details class="section" id="manualSection"><summary><span class="section-num">04</span><span><b>Corregir precios manualmente</b><small>Opcional · sustituye los precios automáticos</small></span></summary><div class="section-body"><div class="g"><label>Crudo<input id="pr" type="number"></label><label>Refinado tier anterior<input id="pl" type="number"></label><label>Precio de venta<input id="ps" type="number"></label></div></div></details>
 <script>
 const $=i=>document.getElementById(i),RES={mineral:['ORE','METALBAR','Thetford'],madera:['WOOD','PLANKS','Fort Sterling'],fibra:['FIBER','CLOTH','Lymhurst'],piel:['HIDE','LEATHER','Martlock'],piedra:['ROCK','STONEBLOCK','Bridgewatch']};
 const NOM_INV={
@@ -355,7 +358,7 @@ $('go').onclick=load;load();setInterval(load,300000);
 document.addEventListener('click',e=>{const b=e.target.closest('#btnReg');if(!b||!window.reg)return;
  try{const l=JSON.parse(localStorage.getItem('registro-v1')||'[]');l.push({...window.reg,id:Date.now()});localStorage.setItem('registro-v1',JSON.stringify(l));b.textContent='Guardado ✓';b.disabled=true}catch(err){b.textContent='No se pudo guardar'}});
 </script>
-<h2>¿Qué me conviene refinar?</h2>
+<details class="section" id="rankSection"><summary><span class="section-num">05</span><span><b>Buscar oportunidades</b><small>Compara opciones de refinado y detecta las más rentables</small></span></summary><div class="section-body">
 <select id="modo"><option value="1">Con foco (plata por punto de foco)</option><option value="0">Sin foco (mayor margen)</option></select>
 <button id="rank">🔎 Buscar lo más rentable</button><small id="rst"></small><div id="rk"></div>
 <script>
@@ -377,7 +380,8 @@ $('rank').onclick=async()=>{const b=$('rank');b.disabled=true;$('rk').innerHTML=
   $('rst').textContent=out.length?'Top 10 con precios de menos de 24 h, refinando en la ciudad con bono.':'No hay resultados rentables con precios recientes.'}
  catch(e){$('rst').textContent='No se pudo consultar. Espera un minuto e inténtalo otra vez.'}b.disabled=false};
 </script>
-<h2>Maximizar foco</h2>
+</div></details>
+<details class="section" id="focusSection"><summary><span class="section-num">06</span><span><b>Maximizar mi foco</b><small>Distribuye el foco entre las opciones más rentables</small></span></summary><div class="section-body">
 <small>Reparte tu foco entre las opciones que más plata dan por punto de foco, usando tus especializaciones guardadas (las que pusiste en cada recurso arriba), el bono de ciudad, el retorno con foco, la tarifa del puesto y precios de menos de 24 h.</small>
 <div class="g" style="margin-top:10px">
 <label>Presupuesto máximo (silver, opcional)<input id="mxPres" type="number" min="0" placeholder="sin límite"></label>
@@ -433,6 +437,7 @@ catch(e){$('mxSt').textContent='No se pudo consultar. Espera un minuto e intént
 b.disabled=false};
 })();
 </script>
+</div></details>
 <script>
 (()=>{
 const cap=t=>t[0].toUpperCase()+t.slice(1),draws=[];
@@ -446,4 +451,22 @@ mk('daily','cDaily',o=>o.textContent);mk('tax','cTax',o=>o.textContent);mk('sell
 sync();
 })();
 </script>
+
+<style>
+/* Organización visual: estilos añadidos sin modificar cálculos ni eventos. */
+body{max-width:760px;padding:22px 16px 48px;background:radial-gradient(ellipse at 50% 0,#29271f 0,#171714 58%)}
+.app-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 0 20px;padding:4px 2px 16px;border-bottom:1px solid #5b503b}
+.app-head h1{margin:0;padding:0;border:0;font-size:25px}.app-head p{margin:7px 0 0;color:var(--mut);font:13px/1.4 system-ui,sans-serif}.head-mark{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border:1px solid #655334;border-radius:14px;background:#28241b;color:var(--hot2);font-size:25px}
+.section{display:block;margin:12px 0;border:1px solid #48402f;border-radius:14px;background:#201f1a;overflow:hidden}
+.section>summary{display:flex;align-items:center;gap:12px;padding:15px 14px;cursor:pointer;list-style:none;user-select:none}
+.section>summary::-webkit-details-marker{display:none}.section>summary:after{content:'＋';margin-left:auto;color:var(--hot2);font:20px system-ui,sans-serif}.section[open]>summary:after{content:'−'}
+.section>summary span:nth-child(2),.section-heading>span:nth-child(2){display:flex;flex-direction:column;gap:3px}.section>summary b,.section-heading b{color:#ead39d;font:700 14px system-ui,sans-serif}.section>summary small,.section-heading small{font:12px/1.4 system-ui,sans-serif;color:var(--mut)}
+.section-num{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:#342d20;border:1px solid #5b503b;color:var(--hot2);font:700 11px system-ui,sans-serif}
+.section-body{padding:0 14px 16px}.section-body>.lb:first-child{margin-top:8px}.section-body .g{padding:0}.section-body .sp{background:#24231e}
+.inventory-section{margin:12px 0;padding:14px;border:1px solid #48402f;border-radius:14px;background:#201f1a}.section-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}.inventory-section #go{margin-top:0}.inventory-section .inv-bar{margin-top:10px}.results-section{margin:18px 0}.results-section>.section-heading{margin-bottom:10px}.results-section #out>h2:first-child{margin-top:16px}.results-section .r{margin-top:12px}.results-section table{width:100%}
+#manualSection .g{padding:0;background:none;border:0;box-shadow:none}#rankSection #modo{margin:2px 0 10px}#rankSection #rank,#focusSection #mxGo{margin-top:12px}#rankSection #rst,#focusSection #mxSt{display:block;margin-top:10px}#rankSection #rk,#focusSection #mxOut{margin-top:10px}
+#focusSection .g{padding:0;background:none;border:0;box-shadow:none}#focusSection details{padding:10px;border:1px solid #4d432f;border-radius:9px}#focusSection details summary{color:var(--hot2);cursor:pointer;font:600 13px system-ui,sans-serif}
+@media(min-width:650px){body{padding-left:22px;padding-right:22px}.section-body{padding-left:18px;padding-right:18px}.inventory-section{padding:18px}}
+@media(max-width:420px){.app-head h1{font-size:22px}.app-head p{font-size:12px}.section>summary{padding:13px 11px}.section-body{padding:0 11px 14px}.head-mark{width:42px;height:42px;flex-basis:42px}}
+</style>
 </body></html>
