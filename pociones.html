@@ -109,7 +109,7 @@ function nivel(){R={};const e=+S.enc;for(const k in B){const p=B[k];
  R[key(k)]=e?{...p,nombre:p.nombre+' .'+e,receta:{...p.receta,[['extracto arcano basico','extracto arcano refinado','extracto arcano puro'][e-1]]:base*p.rinde/5}}:p}}
 function rrr(f){let b=(S.lugar=='isla'?0:.18)+(S.lugar=='bre'?.15:0)+Number(S.bono)+(f?.59:0);return b/(1+b)*100}
 const sinRetorno=i=>/^(garra|raiz|colmillo|cuerno|diente|pluma) /.test(i);
-const dev=(i,q,r)=>sinRetorno(i)?0:pyRound(q*r/100);
+const dev=(i,q,r)=>sinRetorno(i)?0:q*r/100;
 const nv=n=>Math.min(100,num(S.spec[n]));
 function efic(id){const f=B[id.split('.')[0]].familia;return 30*nv('Maestría')+30*Object.keys(COD).reduce((a,k)=>a+nv(k),0)+250*nv(f)}
 function focoDisp(){const e=document.getElementById('foco-disp');return Math.max(0,Math.min(30000,e&&e.value!==''?+e.value:10000))}
@@ -117,7 +117,7 @@ function costeFoco(id){const b=S.base[id];return b?Math.ceil(b*Math.pow(.5,efic(
 function sim(p,id){
  const d={},neto={};for(const i in p.receta){d[i]=num(S.inv[i]);neto[i]=0}
  const fpt=costeFoco(id);let foco=focoDisp(),n=0,con=0;
- while(n<100000&&Object.entries(p.receta).every(([i,q])=>d[i]>=q)){
+ while(n<100000&&Object.entries(p.receta).every(([i,q])=>d[i]>=q-1e-6)){
   const usa=S.foco&&fpt>0&&foco>=fpt;if(usa){foco-=fpt;con++}
   const r=rrr(usa);
   for(const [i,q] of Object.entries(p.receta)){const v=dev(i,q,r);d[i]+=v-q;neto[i]+=q-v}
@@ -128,7 +128,7 @@ function sim(p,id){
  return{n,con,sin:n-con,gasto:focoDisp()-foco,d,neto,pots,rec,est,total,gan}
 }
 function need(i,q,T,id){let bal=0,max=0,foco=focoDisp();const fpt=costeFoco(id);
- for(let k=0;k<T;k++){const u=S.foco&&fpt>0&&foco>=fpt;if(u)foco-=fpt;max=Math.max(max,q-bal);bal+=dev(i,q,rrr(u))-q}return max}
+ for(let k=0;k<T;k++){const u=S.foco&&fpt>0&&foco>=fpt;if(u)foco-=fpt;max=Math.max(max,Math.ceil(q-bal-1e-6));bal+=dev(i,q,rrr(u))-q}return max}
 function row(a,b,c=''){return `<div class="row"><span>${a}</span><b class="${c}">${b}</b></div>`}
 
 function bloqueDescuento(id,p,tandas,netoMap,firmaLote){
@@ -153,7 +153,7 @@ function porCantidad(id,p){
  for(let k=0;k<T;k++){const u=S.foco&&fpt>0&&foco>=fpt;if(u){foco-=fpt;con++}usos.push(u)}
  let compra=0,real=0,filas='',sobra='';const netoMap={};
  for(const [i,q] of Object.entries(p.receta)){const n=need(i,q,T,id),neto=usos.reduce((a,u)=>a+q-dev(i,q,rrr(u)),0),c=num(S.cost[i]);
-  netoMap[i]=neto;compra+=n*c;real+=neto*c;filas+=row(i,fmt(n));sobra+=row(i,fmt(n-neto))}
+  netoMap[i]=neto;compra+=n*c;real+=neto*c;filas+=row(i,fmt(n));sobra+=row(i,fmt(Math.floor(n-neto+1e-6)))}
  const pots=T*p.rinde,est=p.item_value*.1125*pots/100*num(S.puesto),total=real+est,v=num(S.venta[id]);
  const firma=`q|${id}|${T}|${S.lugar}|${S.bono}|${S.foco?1:0}|${fpt}|${Object.values(netoMap).map(x=>Math.round(x)).join(',')}`;
  let h=`<div class="big">${fmt(pots)}</div><small>pociones en ${T} tandas</small><h2>Materiales que necesitas</h2>`+filas;
